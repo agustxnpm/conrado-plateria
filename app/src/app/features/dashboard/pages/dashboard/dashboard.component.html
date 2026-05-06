@@ -1,0 +1,221 @@
+<!-- Page header -->
+<div class="mb-8 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <h2 class="text-3xl font-semibold tracking-tight text-[#1c1b1b]">Resumen Ejecutivo</h2>
+  </div>
+</div>
+
+<!-- KPI cards -->
+<div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+  <div class="flex flex-col justify-between rounded-lg border border-[#e5e2e1] bg-white p-5 h-36">
+    <div class="flex items-start justify-between">
+      <span class="text-[11px] font-bold uppercase tracking-widest text-[#444748]">Ventas Mensuales</span>
+      <span class="material-symbols-outlined text-[20px] text-[#747878]">trending_up</span>
+    </div>
+    <div>
+      <p class="text-3xl font-semibold text-[#1c1b1b]">${{ ventasMensuales | number:'1.0-0' }}</p>
+      <p class="mt-1 flex items-center gap-1 text-xs text-[#1c1b1b]">
+        <span class="material-symbols-outlined text-[14px]">arrow_upward</span>
+        {{ variacionVentas }}% vs mes anterior
+      </p>
+    </div>
+  </div>
+
+  <div class="flex flex-col justify-between rounded-lg border border-[#e5e2e1] bg-white p-5 h-36">
+    <div class="flex items-start justify-between">
+      <span class="text-[11px] font-bold uppercase tracking-widest text-[#444748]">Sucursal actual</span>
+      <span class="material-symbols-outlined text-[20px] text-[#747878]">storefront</span>
+    </div>
+    <div>
+      <p class="text-3xl font-semibold text-[#1c1b1b]">{{ sucursalActual }}</p>
+      <p class="mt-1 text-xs text-[#444748]">{{ porcentajeSucursal }}% del volumen total</p>
+    </div>
+  </div>
+
+  <div class="flex flex-col justify-between rounded-lg border border-[#e5e2e1] bg-white p-5 h-36">
+    <div class="flex items-start justify-between">
+      <span class="text-[11px] font-bold uppercase tracking-widest text-[#444748]">Grabados Pendientes</span>
+      <span class="material-symbols-outlined text-[20px] text-[#747878]">precision_manufacturing</span>
+    </div>
+    <div>
+      <p class="text-3xl font-semibold text-[#1c1b1b]">{{ grabadosPendientes }}</p>
+      <span class="mt-1 inline-flex items-center gap-1 rounded-sm bg-[#ffdad6] px-2 py-0.5 text-xs font-medium text-[#93000a]">
+        <span class="material-symbols-outlined text-[13px]">warning</span>
+        {{ grabadosAtrasados }} atrasados
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- Chart + Pedidos recientes -->
+<div class="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+  <!-- Sales chart -->
+  <div class="rounded-lg border border-[#e5e2e1] bg-white p-5 lg:col-span-2">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <h3 class="text-base font-semibold text-[#1c1b1b]">Tendencia de Ventas por Sucursal</h3>
+      <div class="flex overflow-hidden rounded border border-[#e5e2e1] text-xs font-semibold">
+        <button
+          (click)="cambiarPeriodo('dia')"
+          [class]="periodoChart === 'dia'
+            ? 'bg-[#1e1e1e] px-3 py-1.5 text-white'
+            : 'bg-white px-3 py-1.5 text-[#444748] hover:bg-[#f1edec]'"
+        >Día</button>
+        <button
+          (click)="cambiarPeriodo('semana')"
+          [class]="periodoChart === 'semana'
+            ? 'border-l border-[#e5e2e1] bg-[#1e1e1e] px-3 py-1.5 text-white'
+            : 'border-l border-[#e5e2e1] bg-white px-3 py-1.5 text-[#444748] hover:bg-[#f1edec]'"
+        >Semana</button>
+        <button
+          (click)="cambiarPeriodo('mes')"
+          [class]="periodoChart === 'mes'
+            ? 'border-l border-[#e5e2e1] bg-[#1e1e1e] px-3 py-1.5 text-white'
+            : 'border-l border-[#e5e2e1] bg-white px-3 py-1.5 text-[#444748] hover:bg-[#f1edec]'"
+        >Mes</button>
+      </div>
+    </div>
+    <div
+      echarts
+      [options]="ventasChartOption"
+      class="h-64 w-full"
+    ></div>
+  </div>
+
+  <!-- Pedidos recientes -->
+  <div class="rounded-lg border border-[#e5e2e1] bg-white p-5">
+    <h3 class="mb-4 text-base font-semibold text-[#1c1b1b]">Pedidos recientes</h3>
+    <div class="space-y-3 overflow-y-auto max-h-64">
+      @for (pedido of pedidos; track pedido.numero) {
+        <div class="flex items-center justify-between border-b border-[#f1edec] pb-3 last:border-0 last:pb-0">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-[#f1edec]">
+              <span class="material-symbols-outlined text-[16px] text-[#1c1b1b]">diamond</span>
+            </div>
+            <div class="min-w-0">
+              <p class="truncate text-sm font-medium text-[#1c1b1b]">{{ pedido.producto }}</p>
+              <p class="truncate text-xs text-[#444748]">{{ pedido.numero }} · {{ pedido.sucursal }}</p>
+            </div>
+          </div>
+          <div class="ml-2 shrink-0 text-right">
+            <p class="text-sm font-semibold text-[#1c1b1b]">${{ pedido.total | number:'1.0-0' }}</p>
+            <span [class]="'mt-0.5 inline-block rounded-sm px-1.5 py-0.5 text-[10px] font-bold uppercase ' + estadoPedidoClasses(pedido.estado)">
+              {{ estadoPedidoLabel(pedido.estado) }}
+            </span>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- Cajas por sucursal -->
+<div class="mb-6">
+  <h3 class="mb-3 text-base font-semibold text-[#1c1b1b]">Estado de Cajas</h3>
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    @for (caja of cajas; track caja.sucursal) {
+      <div class="rounded-lg border border-[#e5e2e1] bg-white p-5">
+        <div class="mb-3 flex items-center justify-between">
+          <span class="text-sm font-semibold text-[#1c1b1b]">{{ caja.sucursal }}</span>
+          @if (caja.estado === 'ABIERTA') {
+            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Abierta
+            </span>
+          } @else {
+            <span class="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-bold text-neutral-500">
+              <span class="h-1.5 w-1.5 rounded-full bg-neutral-400"></span>Cerrada
+            </span>
+          }
+        </div>
+        <div class="mb-3 flex gap-4 text-xs text-[#444748]">
+          <span class="flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">schedule</span>Apertura: {{ caja.apertura }}
+          </span>
+          @if (caja.cierre) {
+            <span class="flex items-center gap-1">
+              <span class="material-symbols-outlined text-[14px]">lock_clock</span>Cierre: {{ caja.cierre }}
+            </span>
+          }
+        </div>
+        <div class="space-y-1.5 border-t border-[#f1edec] pt-3">
+          <div class="flex justify-between text-xs">
+            <span class="text-[#444748]">Efectivo</span>
+            <span class="font-medium text-[#1c1b1b]">${{ caja.totalEfectivo | number:'1.0-0' }}</span>
+          </div>
+          <div class="flex justify-between text-xs">
+            <span class="text-[#444748]">Transferencia</span>
+            <span class="font-medium text-[#1c1b1b]">${{ caja.totalTransferencia | number:'1.0-0' }}</span>
+          </div>
+          <div class="flex justify-between text-xs">
+            <span class="text-[#444748]">Mercado Pago</span>
+            <span class="font-medium text-[#1c1b1b]">${{ caja.totalMercadoPago | number:'1.0-0' }}</span>
+          </div>
+          <div class="flex justify-between border-t border-[#f1edec] pt-1.5 text-xs font-bold text-[#1c1b1b]">
+            <span>Total</span>
+            <span>${{ totalCaja(caja) | number:'1.0-0' }}</span>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Traspasos + Gastos -->
+<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+  <!-- Traspasos en curso -->
+  <div class="rounded-lg border border-[#e5e2e1] bg-white p-5">
+    <h3 class="mb-4 text-base font-semibold text-[#1c1b1b]">Traspasos en Curso</h3>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead>
+          <tr class="border-b border-[#f1edec]">
+            <th class="pb-2 pr-3 text-[11px] font-bold uppercase tracking-widest text-[#444748]">#</th>
+            <th class="pb-2 pr-3 text-[11px] font-bold uppercase tracking-widest text-[#444748]">Producto</th>
+            <th class="pb-2 pr-3 text-[11px] font-bold uppercase tracking-widest text-[#444748]">Ruta</th>
+            <th class="pb-2 text-[11px] font-bold uppercase tracking-widest text-[#444748]">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of traspasos; track t.numero) {
+            <tr class="border-b border-[#f1edec] last:border-0">
+              <td class="py-2.5 pr-3 text-xs text-[#444748]">{{ t.numero }}</td>
+              <td class="py-2.5 pr-3">
+                <p class="text-xs font-medium text-[#1c1b1b]">{{ t.producto }}</p>
+                <p class="text-[11px] text-[#747878]">x{{ t.cantidad }}</p>
+              </td>
+              <td class="py-2.5 pr-3">
+                <p class="text-xs text-[#444748]">{{ t.origen }}</p>
+                <p class="text-[11px] text-[#747878]">→ {{ t.destino }}</p>
+              </td>
+              <td class="py-2.5">
+                <span [class]="'rounded-sm px-2 py-0.5 text-[10px] font-bold uppercase ' + estadoTraspasoClasses(t.estado)">
+                  {{ t.estado.replace('_', ' ') }}
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Gastos recientes -->
+  <div class="rounded-lg border border-[#e5e2e1] bg-white p-5">
+    <h3 class="mb-4 text-base font-semibold text-[#1c1b1b]">Gastos Recientes</h3>
+    <div class="space-y-3">
+      @for (gasto of gastos; track $index) {
+        <div class="flex items-center justify-between border-b border-[#f1edec] pb-3 last:border-0 last:pb-0">
+          <div class="min-w-0">
+            <p class="truncate text-sm font-medium text-[#1c1b1b]">{{ gasto.descripcion }}</p>
+            <p class="text-xs text-[#444748]">
+              {{ gasto.sucursal }} · {{ gasto.categoria }} · {{ gasto.fecha }}
+            </p>
+          </div>
+          <span class="ml-4 shrink-0 text-sm font-semibold text-[#1c1b1b]">
+            -${{ gasto.monto | number:'1.0-0' }}
+          </span>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
