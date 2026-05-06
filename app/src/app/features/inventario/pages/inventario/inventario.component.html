@@ -1,0 +1,441 @@
+<!-- Encabezado de página -->
+<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <h1 class="text-3xl font-semibold tracking-tight text-primary">Inventario</h1>
+    <p class="mt-1 text-sm text-on-surface-variant">
+      @if (modoGeneral()) {
+        Todos los locales — catálogo completo
+      } @else {
+        {{ sucursalActual()?.nombre }} · {{ sucursalActual()?.ciudad }}
+      }
+    </p>
+  </div>
+  <button
+    (click)="abrirModal()"
+    class="inline-flex items-center gap-2 bg-primary-container text-on-primary text-xs font-bold tracking-widest uppercase px-5 py-3 rounded hover:bg-primary transition-colors whitespace-nowrap self-start sm:self-auto"
+  >
+    <span class="material-symbols-outlined" style="font-size:16px">add</span>
+    Agregar Artículo
+  </button>
+</div>
+
+<!-- Selector de sucursal -->
+<div class="flex gap-2 mb-6 overflow-x-auto pb-1 -mx-1 px-1">
+  <button
+    (click)="cambiarSucursal(null)"
+    class="flex items-center gap-1.5 px-4 py-2 rounded text-sm font-medium whitespace-nowrap transition-colors border"
+    [class]="modoGeneral()
+      ? 'bg-primary-container text-on-primary border-primary-container'
+      : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container'"
+  >
+    <span class="material-symbols-outlined" style="font-size:16px">store</span>
+    Todos los locales
+  </button>
+  @for (s of sucursales; track s.id) {
+    <button
+      (click)="cambiarSucursal(s.id)"
+      class="flex items-center gap-1.5 px-4 py-2 rounded text-sm font-medium whitespace-nowrap transition-colors border"
+      [class]="sucursalId() === s.id
+        ? 'bg-primary-container text-on-primary border-primary-container'
+        : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container'"
+    >
+      <span class="material-symbols-outlined" style="font-size:16px">location_on</span>
+      {{ s.nombre }}
+    </button>
+  }
+</div>
+
+<!-- Búsqueda y filtros -->
+<div class="flex flex-col gap-3 sm:flex-row mb-6">
+  <div class="relative flex-1">
+    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline" style="font-size:18px">search</span>
+    <input
+      type="text"
+      [value]="busqueda()"
+      (input)="onBusqueda($any($event.target).value)"
+      placeholder="Buscar inventario..."
+      class="w-full pl-9 pr-4 py-2.5 border border-outline-variant rounded bg-surface-container-lowest text-sm text-on-surface placeholder-outline focus:outline-none focus:border-primary transition-colors"
+    />
+  </div>
+  <button
+    (click)="panelFiltrosAbierto.set(!panelFiltrosAbierto())"
+    class="flex items-center gap-2 px-4 py-2.5 border rounded text-sm transition-colors"
+    [class]="panelFiltrosAbierto() || tieneFiltrosActivos()
+      ? 'bg-primary text-on-primary border-primary'
+      : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container'"
+  >
+    <span class="material-symbols-outlined" style="font-size:18px">tune</span>
+    Filtrar y ordenar
+    @if (tieneFiltrosActivos()) {
+      <span class="w-1.5 h-1.5 rounded-full bg-on-primary inline-block"></span>
+    }
+  </button>
+</div>
+
+<!-- Panel de filtros y ordenamiento -->
+@if (panelFiltrosAbierto()) {
+  <div class="mb-6 p-4 bg-surface-container-lowest border border-outline-variant rounded-lg flex flex-col gap-5">
+
+    <!-- Categoría -->
+    <div>
+      <p class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant mb-2">Categoría</p>
+      <div class="flex flex-wrap gap-2">
+        <button
+          (click)="filtroCategoria.set(''); paginaActual.set(1)"
+          class="px-3 py-1.5 rounded text-xs font-medium border transition-colors"
+          [class]="filtroCategoria() === '' ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container text-on-surface border-outline-variant hover:border-primary'"
+        >Todas</button>
+        @for (cat of categorias; track cat) {
+          <button
+            (click)="filtroCategoria.set(cat); paginaActual.set(1)"
+            class="px-3 py-1.5 rounded text-xs font-medium border transition-colors"
+            [class]="filtroCategoria() === cat ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container text-on-surface border-outline-variant hover:border-primary'"
+          >{{ cat }}</button>
+        }
+      </div>
+    </div>
+
+    <!-- Estado de stock -->
+    <div>
+      <p class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant mb-2">Estado de stock</p>
+      <div class="flex flex-wrap gap-2">
+        <button
+          (click)="filtroStock.set(''); paginaActual.set(1)"
+          class="px-3 py-1.5 rounded text-xs font-medium border transition-colors"
+          [class]="filtroStock() === '' ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container text-on-surface border-outline-variant hover:border-primary'"
+        >Todos</button>
+        <button
+          (click)="filtroStock.set('EN_STOCK'); paginaActual.set(1)"
+          class="px-3 py-1.5 rounded text-xs font-medium border transition-colors"
+          [class]="filtroStock() === 'EN_STOCK' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-surface-container text-on-surface border-outline-variant hover:border-emerald-400'"
+        >En stock</button>
+        <button
+          (click)="filtroStock.set('STOCK_BAJO'); paginaActual.set(1)"
+          class="px-3 py-1.5 rounded text-xs font-medium border transition-colors"
+          [class]="filtroStock() === 'STOCK_BAJO' ? 'bg-amber-500 text-white border-amber-500' : 'bg-surface-container text-on-surface border-outline-variant hover:border-amber-400'"
+        >Stock bajo</button>
+        <button
+          (click)="filtroStock.set('SIN_STOCK'); paginaActual.set(1)"
+          class="px-3 py-1.5 rounded text-xs font-medium border transition-colors"
+          [class]="filtroStock() === 'SIN_STOCK' ? 'bg-red-500 text-white border-red-500' : 'bg-surface-container text-on-surface border-outline-variant hover:border-red-300'"
+        >Sin stock</button>
+      </div>
+    </div>
+
+    <!-- Ordenar -->
+    <div>
+      <p class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant mb-2">Ordenar por</p>
+      <div class="flex flex-wrap gap-2">
+        @for (op of [{ key: 'nombre', label: 'Nombre' }, { key: 'precio', label: 'Precio' }, { key: 'stock', label: 'Stock' }]; track op.key) {
+          <button
+            (click)="ordenPor.set($any(op.key))"
+            class="px-3 py-1.5 rounded text-xs font-medium border transition-colors"
+            [class]="ordenPor() === op.key ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container text-on-surface border-outline-variant hover:border-primary'"
+          >{{ op.label }}</button>
+        }
+        <button
+          (click)="toggleOrdenDesc()"
+          class="inline-flex items-center gap-1 px-3 py-1.5 rounded text-xs font-medium border border-outline-variant bg-surface-container text-on-surface hover:border-primary transition-colors"
+        >
+          <span class="material-symbols-outlined" style="font-size:14px">{{ ordenDesc() ? 'arrow_downward' : 'arrow_upward' }}</span>
+          {{ ordenDesc() ? 'Descendente' : 'Ascendente' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Footer del panel -->
+    @if (tieneFiltrosActivos()) {
+      <div class="pt-1 border-t border-outline-variant">
+        <button (click)="resetFiltros()" class="text-xs text-primary hover:underline">Limpiar filtros</button>
+      </div>
+    }
+
+  </div>
+}
+
+<!-- Tabla — solo desktop (md+) -->
+<div class="hidden md:block bg-surface-container-lowest border border-surface-variant rounded-lg overflow-hidden">
+  <table class="w-full text-left border-collapse">
+    <thead>
+      <tr class="border-b border-surface-variant bg-surface-container">
+        <th class="py-4 px-6 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Nombre del Artículo</th>
+        <th class="py-4 px-6 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Material</th>
+        <th class="py-4 px-6 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Código de Producto</th>
+        <th class="py-4 px-6 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">
+          @if (modoGeneral()) { Locales } @else { Nivel de Stock }
+        </th>
+        <th class="py-4 px-6 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant text-right">Precio</th>
+        <th class="py-4 px-6 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant text-center">Acciones</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-surface-variant">
+      @for (producto of productosPaginados(); track producto.id) {
+        <tr class="hover:bg-surface-container-low transition-colors group">
+          <!-- Nombre + imagen -->
+          <td class="py-4 px-6">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 shrink-0 rounded overflow-hidden border border-surface-variant bg-surface-container">
+                <img
+                  [src]="producto.imagen"
+                  [alt]="producto.nombre"
+                  class="w-full h-full object-cover"
+                  loading="lazy"
+                />
+              </div>
+              <div>
+                <p class="font-medium text-sm text-on-surface">{{ producto.nombre }}</p>
+                <p class="text-xs text-outline mt-0.5">{{ producto.categoria }}</p>
+              </div>
+            </div>
+          </td>
+          <!-- Material -->
+          <td class="py-4 px-6 text-sm text-on-surface-variant">{{ producto.material }}</td>
+          <!-- Código de Producto -->
+          <td class="py-4 px-6 text-xs text-outline font-mono">{{ producto.sku }}</td>
+          <!-- Stock: general → chips por sucursal | por sucursal → badge único -->
+          <td class="py-4 px-6">
+            @if (modoGeneral()) {
+              <div class="flex flex-wrap gap-1.5">
+                @for (s of sucursales; track s.id) {
+                  @let stock = stockDeSucursal(producto, s.id);
+                  <span
+                    class="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-bold rounded border"
+                    [class]="chipSucursalClass(stock)"
+                  >
+                    {{ s.abrev }}: {{ stock }}
+                  </span>
+                }
+              </div>
+            } @else {
+              <span
+                class="inline-flex items-center px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded border"
+                [class]="badgeClass(producto)"
+              >
+                {{ stockLabel(producto) }}
+              </span>
+            }
+          </td>
+          <!-- Precio -->
+          <td class="py-4 px-6 text-sm font-semibold text-right text-on-surface">
+            {{ formatPrecio(producto.precio) }}
+          </td>
+          <!-- Acciones -->
+          <td class="py-4 px-6 text-center">
+            <button class="text-outline hover:text-primary transition-colors opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-surface-container">
+              <span class="material-symbols-outlined" style="font-size:20px">more_horiz</span>
+            </button>
+          </td>
+        </tr>
+      }
+      @empty {
+        <tr>
+          <td colspan="6" class="py-16 text-center text-sm text-outline">
+            <span class="material-symbols-outlined block mx-auto mb-2 text-outline-variant" style="font-size:40px">search_off</span>
+            No se encontraron artículos para "{{ busqueda() }}"
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<!-- Tarjetas — solo mobile (< md) -->
+<div class="flex flex-col gap-3 md:hidden">
+  @for (producto of productosPaginados(); track producto.id) {
+    <div class="bg-surface-container-lowest border border-surface-variant rounded-lg p-4 flex gap-4">
+      <div class="w-16 h-16 shrink-0 rounded overflow-hidden border border-surface-variant bg-surface-container">
+        <img
+          [src]="producto.imagen"
+          [alt]="producto.nombre"
+          class="w-full h-full object-cover"
+          loading="lazy"
+        />
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-semibold text-sm text-on-surface truncate">{{ producto.nombre }}</p>
+            <p class="text-xs text-on-surface-variant mt-0.5">{{ producto.material }}</p>
+            <p class="text-[11px] text-outline font-mono mt-0.5">{{ producto.sku }}</p>
+          </div>
+          <button class="text-outline hover:text-primary shrink-0 p-1 rounded hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined" style="font-size:20px">more_horiz</span>
+          </button>
+        </div>
+        <!-- Stock: general → chips por local | por sucursal → badge -->
+        <div class="mt-3">
+          @if (modoGeneral()) {
+            <div class="flex flex-wrap gap-1.5">
+              @for (s of sucursales; track s.id) {
+                @let stock = stockDeSucursal(producto, s.id);
+                <span
+                  class="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-bold rounded border"
+                  [class]="chipSucursalClass(stock)"
+                >
+                  {{ s.abrev }}: {{ stock }}
+                </span>
+              }
+            </div>
+          } @else {
+            <div class="flex items-center justify-between">
+              <span
+                class="inline-flex items-center px-2 py-1 text-[10px] font-bold uppercase tracking-wider rounded border"
+                [class]="badgeClass(producto)"
+              >
+                {{ stockLabel(producto) }}
+              </span>
+              <span class="text-sm font-semibold text-on-surface">{{ formatPrecio(producto.precio) }}</span>
+            </div>
+          }
+          @if (modoGeneral()) {
+            <p class="text-sm font-semibold text-on-surface mt-2">{{ formatPrecio(producto.precio) }}</p>
+          }
+        </div>
+      </div>
+    </div>
+  }
+  @empty {
+    <div class="py-16 text-center text-sm text-outline">
+      <span class="material-symbols-outlined block mx-auto mb-2 text-outline-variant" style="font-size:40px">search_off</span>
+      No se encontraron artículos para "{{ busqueda() }}"
+    </div>
+  }
+</div>
+
+<!-- Paginación -->
+<div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-on-surface-variant">
+  <span>
+    @if (productosFiltrados().length === 0) {
+      Sin resultados
+    } @else {
+      Mostrando {{ primerItem() }}–{{ ultimoItem() }} de {{ productosFiltrados().length }} artículos
+    }
+  </span>
+  <div class="flex gap-2">
+    <button
+      (click)="paginaAnterior()"
+      [disabled]="paginaActual() === 1"
+      class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+    >
+      <span class="material-symbols-outlined" style="font-size:16px">chevron_left</span>
+    </button>
+    <button
+      (click)="paginaSiguiente()"
+      [disabled]="paginaActual() >= totalPaginas()"
+      class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+    >
+      <span class="material-symbols-outlined" style="font-size:16px">chevron_right</span>
+    </button>
+  </div>
+</div>
+
+<!-- Modal: Agregar Artículo -->
+@if (mostrarModal()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div
+      class="absolute inset-0 bg-black/20 backdrop-blur-[2px]"
+      (click)="cerrarModal()"
+    ></div>
+
+    <div class="relative bg-surface-container-lowest rounded-lg border border-surface-variant shadow-[0_8px_40px_rgba(51,51,51,0.10)] w-full max-w-lg max-h-[90vh] overflow-y-auto">
+
+      <div class="flex items-center justify-between px-6 py-5 border-b border-surface-variant">
+        <h2 class="text-base font-semibold text-primary">Agregar Artículo</h2>
+        <button
+          (click)="cerrarModal()"
+          class="text-outline hover:text-primary transition-colors p-1 rounded hover:bg-surface-container"
+        >
+          <span class="material-symbols-outlined" style="font-size:20px">close</span>
+        </button>
+      </div>
+
+      <div class="px-6 py-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
+
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-medium text-on-surface-variant mb-1.5">Nombre del Artículo</label>
+          <input
+            type="text"
+            [(ngModel)]="nuevoProducto.nombre"
+            placeholder="Ej: Brazalete Luna de Plata"
+            class="w-full border border-outline-variant rounded px-3 py-2.5 text-sm text-on-surface placeholder-outline focus:outline-none focus:border-primary transition-colors bg-surface-container-lowest"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-on-surface-variant mb-1.5">Material</label>
+          <input
+            type="text"
+            [(ngModel)]="nuevoProducto.material"
+            placeholder="Ej: .925 Sterling Silver"
+            class="w-full border border-outline-variant rounded px-3 py-2.5 text-sm text-on-surface placeholder-outline focus:outline-none focus:border-primary transition-colors bg-surface-container-lowest"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-on-surface-variant mb-1.5">Código de Producto</label>
+          <input
+            type="text"
+            [(ngModel)]="nuevoProducto.sku"
+            placeholder="Ej: CUF-925-01"
+            class="w-full border border-outline-variant rounded px-3 py-2.5 text-sm font-mono text-on-surface placeholder-outline focus:outline-none focus:border-primary transition-colors bg-surface-container-lowest"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-on-surface-variant mb-1.5">Categoría</label>
+          <select
+            [(ngModel)]="nuevoProducto.categoria"
+            class="w-full border border-outline-variant rounded px-3 py-2.5 text-sm text-on-surface bg-surface-container-lowest focus:outline-none focus:border-primary transition-colors"
+          >
+            <option value="">Seleccionar...</option>
+            <option value="Pulseras">Pulseras</option>
+            <option value="Collares">Collares</option>
+            <option value="Anillos">Anillos</option>
+            <option value="Aretes">Aretes</option>
+            <option value="Colgantes">Colgantes</option>
+            <option value="Accesorios">Accesorios</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-on-surface-variant mb-1.5">Precio ($)</label>
+          <input
+            type="number"
+            [(ngModel)]="nuevoProducto.precio"
+            placeholder="0"
+            min="0"
+            class="w-full border border-outline-variant rounded px-3 py-2.5 text-sm text-on-surface placeholder-outline focus:outline-none focus:border-primary transition-colors bg-surface-container-lowest"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-on-surface-variant mb-1.5">Stock Inicial</label>
+          <input
+            type="number"
+            [(ngModel)]="nuevoProducto.stock"
+            placeholder="0"
+            min="0"
+            class="w-full border border-outline-variant rounded px-3 py-2.5 text-sm text-on-surface placeholder-outline focus:outline-none focus:border-primary transition-colors bg-surface-container-lowest"
+          />
+        </div>
+
+      </div>
+
+      <div class="flex justify-end gap-3 px-6 py-5 border-t border-surface-variant">
+        <button
+          (click)="cerrarModal()"
+          class="px-4 py-2.5 border border-outline-variant rounded text-sm text-on-surface hover:bg-surface-container transition-colors"
+        >
+          Cancelar
+        </button>
+        <button
+          (click)="guardarProducto()"
+          class="px-5 py-2.5 bg-primary-container text-on-primary rounded text-sm font-medium hover:bg-primary transition-colors"
+        >
+          Guardar Artículo
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
