@@ -1,0 +1,620 @@
+<!-- Encabezado de página -->
+<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <h1 class="text-3xl font-semibold tracking-tight text-primary">Cola de Grabados</h1>
+    <p class="mt-1 text-sm text-on-surface-variant">Gestionar pedidos artesanales personalizados</p>
+  </div>
+  <button
+    (click)="abrirModalNuevo()"
+    class="inline-flex items-center gap-2 bg-primary-container text-on-primary text-xs font-bold tracking-widest uppercase px-5 py-3 rounded hover:bg-primary transition-colors whitespace-nowrap self-start sm:self-auto"
+  >
+    <span class="material-symbols-outlined" style="font-size:16px">add</span>
+    Nuevo Pedido
+  </button>
+</div>
+
+<!-- Buscador -->
+<div class="mb-6">
+  <div class="relative">
+    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline" style="font-size:18px">search</span>
+    <input
+      type="text"
+      [value]="busqueda()"
+      (input)="busqueda.set($any($event.target).value)"
+      placeholder="Buscar por cliente, producto u orden..."
+      class="w-full pl-9 pr-4 py-2.5 border border-outline-variant rounded bg-surface-container-lowest text-sm text-on-surface placeholder-outline focus:outline-none focus:border-primary transition-colors"
+    />
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MOBILE: Tabs + columna activa (< md)
+════════════════════════════════════════════ -->
+<div class="md:hidden">
+
+  <!-- Tab bar -->
+  <div class="flex border border-outline-variant rounded-lg overflow-hidden mb-4">
+    <button
+      (click)="tabActivo.set('PENDIENTE')"
+      class="flex-1 flex flex-col items-center py-2.5 text-[10px] font-bold uppercase tracking-widest transition-colors"
+      [class]="tabActivo() === 'PENDIENTE' ? 'bg-surface-container text-on-surface border-r border-outline-variant' : 'bg-surface-container-lowest text-on-surface-variant border-r border-outline-variant'"
+    >
+      <span class="text-base font-semibold">{{ pendientes().length }}</span>
+      Espera
+    </button>
+    <button
+      (click)="tabActivo.set('EN_TALLER')"
+      class="flex-1 flex flex-col items-center py-2.5 text-[10px] font-bold uppercase tracking-widest transition-colors"
+      [class]="tabActivo() === 'EN_TALLER' ? 'bg-surface-container text-on-surface border-r border-outline-variant' : 'bg-surface-container-lowest text-on-surface-variant border-r border-outline-variant'"
+    >
+      <span class="text-base font-semibold">{{ enTaller().length }}</span>
+      Taller
+    </button>
+    <button
+      (click)="tabActivo.set('LISTO')"
+      class="flex-1 flex flex-col items-center py-2.5 text-[10px] font-bold uppercase tracking-widest transition-colors"
+      [class]="tabActivo() === 'LISTO' ? 'bg-surface-container text-on-surface border-r border-outline-variant' : 'bg-surface-container-lowest text-on-surface-variant border-r border-outline-variant'"
+    >
+      <span class="text-base font-semibold">{{ listos().length }}</span>
+      Listo
+    </button>
+    <button
+      (click)="tabActivo.set('ENTREGADO')"
+      class="flex-1 flex flex-col items-center py-2.5 text-[10px] font-bold uppercase tracking-widest transition-colors"
+      [class]="tabActivo() === 'ENTREGADO' ? 'bg-surface-container text-on-surface' : 'bg-surface-container-lowest text-on-surface-variant'"
+    >
+      <span class="text-base font-semibold">{{ entregados().length }}</span>
+      Entregado
+    </button>
+  </div>
+
+  <!-- Cards del tab activo -->
+  <div class="flex flex-col gap-3">
+    @for (pedido of pedidosDelTab(); track pedido.id) {
+      <div
+        class="bg-surface-container-lowest rounded-lg border overflow-hidden"
+        [class]="pedido.estado === 'EN_TALLER' ? 'border-l-4 border-outline-variant border-l-primary-container' : 'border-outline-variant'"
+        (click)="abrirDetalle(pedido)"
+      >
+        <div class="px-4 py-4">
+          <div class="flex items-start justify-between gap-3 mb-2">
+            <div class="flex-1 min-w-0">
+              <p class="text-[11px] text-on-surface-variant mb-0.5">#{{ pedido.numeroOrden }} · {{ formatearFecha(pedido.fecha) }}</p>
+              <h4 class="text-base font-semibold text-on-surface leading-tight">{{ pedido.cliente }}</h4>
+              <p class="text-sm text-on-surface-variant">{{ pedido.producto }}</p>
+            </div>
+            @if (pedido.estado !== 'ENTREGADO') {
+              <div class="shrink-0 text-right">
+                @if (pedido.estado === 'PENDIENTE') {
+                  <p class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Seña</p>
+                  <p class="text-sm font-semibold text-on-surface">{{ formatearPeso(pedido.senia) }}</p>
+                } @else {
+                  <p class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Saldo</p>
+                  <p class="text-sm font-bold text-on-surface">{{ formatearPeso(pedido.saldo) }}</p>
+                }
+              </div>
+            } @else {
+              <div class="shrink-0 text-right">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Total</p>
+                <p class="text-sm font-semibold text-on-surface">{{ formatearPeso(pedido.precioTotal) }}</p>
+              </div>
+            }
+          </div>
+          <div class="border-t border-surface-dim pt-2.5">
+            <p class="text-xs text-on-surface italic line-clamp-2">"{{ pedido.descripcionGrabado }}"</p>
+          </div>
+        </div>
+      </div>
+    }
+    @empty {
+      <div class="flex flex-col items-center justify-center rounded-lg border border-outline-variant bg-surface-container-lowest py-12 text-center text-on-surface-variant gap-2">
+        <span class="material-symbols-outlined" style="font-size:32px">inbox</span>
+        <span class="text-sm">Sin pedidos en esta etapa</span>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     DESKTOP: Tablero Kanban (≥ md)
+════════════════════════════════════════════ -->
+<div class="hidden md:flex gap-5 overflow-x-auto pb-4" style="min-width: 900px;">
+
+  <!-- Columna: PENDIENTE -->
+  <div class="flex-1 min-w-55 flex flex-col bg-surface-container-low rounded-xl border border-surface-dim">
+    <div class="p-4 border-b border-surface-dim flex justify-between items-center">
+      <span class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">En Espera</span>
+      <span class="px-2 py-0.5 bg-surface-container-highest rounded text-on-surface-variant text-xs font-medium">{{ pendientes().length }}</span>
+    </div>
+    <div class="flex-1 p-3 overflow-y-auto space-y-3 max-h-[calc(100vh-280px)]">
+      @for (pedido of pendientes(); track pedido.id) {
+        <div
+          class="bg-surface-container-lowest p-4 rounded-lg border border-outline-variant hover:border-outline transition-colors cursor-pointer"
+          (click)="abrirDetalle(pedido)"
+        >
+          <div class="flex justify-between items-start mb-3">
+            <span class="text-[11px] text-on-surface-variant">#{{ pedido.numeroOrden }}</span>
+            <span class="text-[11px] text-on-surface-variant">{{ formatearFecha(pedido.fecha) }}</span>
+          </div>
+          <div class="mb-3">
+            <h4 class="text-base font-semibold text-on-surface leading-tight mb-0.5">{{ pedido.cliente }}</h4>
+            <p class="text-sm text-on-surface-variant">{{ pedido.producto }}</p>
+          </div>
+          <div class="space-y-2 border-t border-surface-dim pt-3">
+            <div>
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-on-surface-variant mb-0.5">Grabado</span>
+              <p class="text-sm text-on-surface italic line-clamp-2">"{{ pedido.descripcionGrabado }}"</p>
+            </div>
+            <div class="flex justify-between items-center pt-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Seña cobrada</span>
+              <span class="text-sm font-semibold text-on-surface">{{ formatearPeso(pedido.senia) }}</span>
+            </div>
+          </div>
+        </div>
+      }
+      @empty {
+        <div class="flex flex-col items-center justify-center py-10 text-on-surface-variant gap-2">
+          <span class="material-symbols-outlined" style="font-size:32px">inbox</span>
+          <span class="text-sm">Sin pedidos en espera</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Columna: EN_TALLER -->
+  <div class="flex-1 min-w-55 flex flex-col bg-surface-container-low rounded-xl border border-surface-dim">
+    <div class="p-4 border-b border-surface-dim flex justify-between items-center">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-primary-container"></span>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">En Taller</span>
+      </div>
+      <span class="px-2 py-0.5 bg-surface-container-highest rounded text-on-surface-variant text-xs font-medium">{{ enTaller().length }}</span>
+    </div>
+    <div class="flex-1 p-3 overflow-y-auto space-y-3 max-h-[calc(100vh-280px)]">
+      @for (pedido of enTaller(); track pedido.id) {
+        <div
+          class="bg-surface-container-lowest p-4 rounded-lg border border-l-4 border-outline-variant border-l-primary-container hover:border-outline transition-colors cursor-pointer"
+          (click)="abrirDetalle(pedido)"
+        >
+          <div class="flex justify-between items-start mb-3">
+            <span class="text-[11px] text-on-surface-variant">#{{ pedido.numeroOrden }}</span>
+            <span class="text-[11px] text-on-surface-variant">{{ formatearFecha(pedido.fecha) }}</span>
+          </div>
+          <div class="mb-3">
+            <h4 class="text-base font-semibold text-on-surface leading-tight mb-0.5">{{ pedido.cliente }}</h4>
+            <p class="text-sm text-on-surface-variant">{{ pedido.producto }}</p>
+          </div>
+          <div class="space-y-2 border-t border-surface-dim pt-3">
+            <div>
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-on-surface-variant mb-0.5">Grabado</span>
+              <p class="text-sm text-on-surface italic line-clamp-2">"{{ pedido.descripcionGrabado }}"</p>
+            </div>
+            <div class="flex justify-between items-center pt-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Saldo pendiente</span>
+              <span class="text-sm font-semibold text-on-surface">{{ formatearPeso(pedido.saldo) }}</span>
+            </div>
+          </div>
+        </div>
+      }
+      @empty {
+        <div class="flex flex-col items-center justify-center py-10 text-on-surface-variant gap-2">
+          <span class="material-symbols-outlined" style="font-size:32px">precision_manufacturing</span>
+          <span class="text-sm">Sin pedidos en taller</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Columna: LISTO -->
+  <div class="flex-1 min-w-55 flex flex-col bg-surface-container-low rounded-xl border border-surface-dim">
+    <div class="p-4 border-b border-surface-dim flex justify-between items-center">
+      <span class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Listo para Retirar</span>
+      <span class="px-2 py-0.5 bg-surface-container-highest rounded text-on-surface-variant text-xs font-medium">{{ listos().length }}</span>
+    </div>
+    <div class="flex-1 p-3 overflow-y-auto space-y-3 max-h-[calc(100vh-280px)] opacity-80 hover:opacity-100 transition-opacity">
+      @for (pedido of listos(); track pedido.id) {
+        <div
+          class="bg-surface-container-lowest p-4 rounded-lg border border-outline-variant hover:border-outline transition-colors cursor-pointer"
+          (click)="abrirDetalle(pedido)"
+        >
+          <div class="flex justify-between items-start mb-3">
+            <span class="text-[11px] text-on-surface-variant">#{{ pedido.numeroOrden }}</span>
+            <span class="text-[11px] text-on-surface-variant">{{ formatearFecha(pedido.fecha) }}</span>
+          </div>
+          <div class="mb-3">
+            <h4 class="text-base font-semibold text-on-surface leading-tight mb-0.5">{{ pedido.cliente }}</h4>
+            <p class="text-sm text-on-surface-variant">{{ pedido.producto }}</p>
+          </div>
+          <div class="space-y-2 border-t border-surface-dim pt-3">
+            <div>
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-on-surface-variant mb-0.5">Grabado</span>
+              <p class="text-sm text-on-surface italic line-clamp-2">"{{ pedido.descripcionGrabado }}"</p>
+            </div>
+            <div class="flex justify-between items-center pt-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Saldo a cobrar</span>
+              <span class="text-sm font-bold text-on-surface">{{ formatearPeso(pedido.saldo) }}</span>
+            </div>
+          </div>
+        </div>
+      }
+      @empty {
+        <div class="flex flex-col items-center justify-center py-10 text-on-surface-variant gap-2">
+          <span class="material-symbols-outlined" style="font-size:32px">task_alt</span>
+          <span class="text-sm">Sin pedidos listos</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Columna: ENTREGADO -->
+  <div class="flex-1 min-w-55 flex flex-col bg-surface-container-low rounded-xl border border-surface-dim opacity-60 hover:opacity-100 transition-opacity">
+    <div class="p-4 border-b border-surface-dim flex justify-between items-center">
+      <span class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Entregados</span>
+      <span class="px-2 py-0.5 bg-surface-container-highest rounded text-on-surface-variant text-xs font-medium">{{ entregados().length }}</span>
+    </div>
+    <div class="flex-1 p-3 overflow-y-auto space-y-3 max-h-[calc(100vh-280px)]">
+      @for (pedido of entregados(); track pedido.id) {
+        <div class="bg-surface-container-lowest p-4 rounded-lg border border-outline-variant">
+          <div class="flex justify-between items-start mb-3">
+            <span class="text-[11px] text-on-surface-variant">#{{ pedido.numeroOrden }}</span>
+            <span class="text-[11px] text-on-surface-variant">{{ formatearFecha(pedido.fecha) }}</span>
+          </div>
+          <div class="mb-3">
+            <h4 class="text-base font-semibold text-on-surface leading-tight mb-0.5">{{ pedido.cliente }}</h4>
+            <p class="text-sm text-on-surface-variant">{{ pedido.producto }}</p>
+          </div>
+          <div class="border-t border-surface-dim pt-3">
+            <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">
+              <span class="material-symbols-outlined" style="font-size:14px">check_circle</span>
+              {{ formatearPeso(pedido.precioTotal) }} cobrado
+            </span>
+          </div>
+        </div>
+      }
+      @empty {
+        <div class="flex flex-col items-center justify-center py-10 text-on-surface-variant gap-2">
+          <span class="material-symbols-outlined" style="font-size:32px">inventory_2</span>
+          <span class="text-sm">Sin entregas registradas</span>
+        </div>
+      }
+    </div>
+  </div>
+
+</div>
+
+<!-- ──────────────────────────────────────────────
+     Modal: Nuevo Pedido
+────────────────────────────────────────────── -->
+@if (modalNuevoAbierto()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" (click)="cerrarModalNuevo()">
+    <div class="bg-surface-container-lowest w-full max-w-lg rounded-lg border border-surface-variant shadow-md" (click)="$event.stopPropagation()">
+
+      <!-- Cabecera -->
+      <div class="flex items-center justify-between border-b border-surface-variant px-6 py-4">
+        <h2 class="text-lg font-semibold text-on-surface">Nuevo Pedido de Grabado</h2>
+        <button (click)="cerrarModalNuevo()" class="text-on-surface-variant hover:text-on-surface transition-colors">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <!-- Cuerpo -->
+      <div class="px-6 py-5 space-y-4">
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">Cliente *</label>
+          <input
+            type="text"
+            [value]="nuevoPedidoForm().cliente"
+            (input)="actualizarNuevoPedido('cliente', $any($event.target).value)"
+            placeholder="Nombre del cliente"
+            class="w-full px-3 py-2.5 border border-outline-variant rounded text-sm text-on-surface placeholder-outline focus:outline-none focus:border-primary transition-colors bg-surface-container-lowest"
+          />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">Producto *</label>
+          <div class="relative">
+            <input
+              type="text"
+              [value]="productoQuery()"
+              (input)="onProductoInput($any($event.target).value)"
+              (focus)="dropdownProductoVisible.set(productoQuery().length > 0 || true)"
+              (blur)="cerrarDropdownProducto()"
+              placeholder="Buscar por nombre o código (ej: MAT-001)..."
+              class="w-full px-3 py-2.5 border border-outline-variant rounded text-sm text-on-surface placeholder-outline focus:outline-none focus:border-primary transition-colors bg-surface-container-lowest"
+            />
+            @if (dropdownProductoVisible() && productosSugeridos().length > 0) {
+              <div class="absolute z-20 left-0 right-0 top-full mt-1 bg-surface-container-lowest border border-outline-variant rounded shadow-lg max-h-48 overflow-y-auto">
+                @for (p of productosSugeridos(); track p.id) {
+                  <button
+                    type="button"
+                    (click)="seleccionarProducto(p)"
+                    class="w-full flex items-center justify-between px-3 py-2.5 hover:bg-surface-container transition-colors text-left gap-3"
+                  >
+                    <div class="min-w-0">
+                      <p class="text-sm text-on-surface font-medium truncate">{{ p.nombre }}</p>
+                    </div>
+                    <span class="text-[11px] text-on-surface-variant shrink-0 font-mono">{{ p.codigo }}</span>
+                  </button>
+                }
+                @if (productoEsLibre()) {
+                  <div class="px-3 py-2 border-t border-surface-variant">
+                    <p class="text-xs text-on-surface-variant italic">También podés escribir libremente si el producto no está en la lista</p>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">Descripción del Grabado *</label>
+          <textarea
+            rows="3"
+            [value]="nuevoPedidoForm().descripcionGrabado"
+            (input)="actualizarNuevoPedido('descripcionGrabado', $any($event.target).value)"
+            placeholder="Instrucciones específicas del grabado..."
+            class="w-full px-3 py-2.5 border border-outline-variant rounded text-sm text-on-surface placeholder-outline focus:outline-none focus:border-primary transition-colors bg-surface-container-lowest resize-none"
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">Precio Total *</label>
+          <input
+            type="number"
+            min="0"
+            step="100"
+            [value]="nuevoPedidoForm().precioTotal ?? ''"
+            (input)="actualizarNuevoPedido('precioTotal', +$any($event.target).value || null)"
+            placeholder="0"
+            class="w-full px-3 py-2.5 border border-outline-variant rounded text-sm text-on-surface placeholder-outline focus:outline-none focus:border-primary transition-colors bg-surface-container-lowest"
+          />
+        </div>
+
+        <!-- ¿Qué se cobra hoy? -->
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-2">¿Qué se cobra hoy? *</label>
+          <div class="space-y-2">
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input
+                type="radio"
+                name="modoCobro"
+                value="SEÑA_50"
+                [checked]="nuevoPedidoForm().modoCobro === 'SEÑA_50'"
+                (change)="actualizarNuevoPedido('modoCobro', 'SEÑA_50')"
+                class="mt-0.5 accent-primary"
+              />
+              <div>
+                <p class="text-sm font-medium text-on-surface">Seña del 50%</p>
+                <p class="text-xs text-on-surface-variant">El saldo se abona al retirar</p>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input
+                type="radio"
+                name="modoCobro"
+                value="TOTAL"
+                [checked]="nuevoPedidoForm().modoCobro === 'TOTAL'"
+                (change)="actualizarNuevoPedido('modoCobro', 'TOTAL')"
+                class="mt-0.5 accent-primary"
+              />
+              <div>
+                <p class="text-sm font-medium text-on-surface">Pago total</p>
+                <p class="text-xs text-on-surface-variant">Se abona el importe completo ahora</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Monto a cobrar hoy (dinámico según modoCobro) -->
+        @if (montoCobrarHoy() > 0) {
+          <div class="flex items-center justify-between bg-surface-container rounded px-4 py-3 border border-surface-dim">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">
+                @if (nuevoPedidoForm().modoCobro === 'SEÑA_50') { A cobrar ahora — Seña 50% } @else { A cobrar ahora — Total }
+              </p>
+              @if (nuevoPedidoForm().modoCobro === 'SEÑA_50') {
+                <p class="text-xs text-on-surface-variant mt-0.5">Saldo restante: {{ formatearPeso(montoCobrarHoy()) }}</p>
+              }
+            </div>
+            <p class="text-lg font-bold text-on-surface">{{ formatearPeso(montoCobrarHoy()) }}</p>
+          </div>
+        }
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">Método de Pago *</label>
+          <select
+            [value]="nuevoPedidoForm().metodoPagoSenia"
+            (change)="actualizarNuevoPedido('metodoPagoSenia', $any($event.target).value)"
+            class="w-full px-3 py-2.5 border border-outline-variant rounded text-sm text-on-surface focus:outline-none focus:border-primary transition-colors bg-surface-container-lowest"
+          >
+            @for (m of metodosPago; track m.value) {
+              <option [value]="m.value">{{ m.label }}</option>
+            }
+          </select>
+        </div>
+
+      </div>
+
+      <!-- Pie -->
+      <div class="flex justify-end gap-3 border-t border-surface-variant px-6 py-4">
+        <button
+          (click)="cerrarModalNuevo()"
+          class="px-4 py-2 border border-outline-variant text-on-surface text-sm rounded hover:bg-surface-container transition-colors"
+        >
+          Cancelar
+        </button>
+        <button
+          (click)="crearPedido()"
+          [disabled]="!nuevoPedidoForm().cliente.trim() || !nuevoPedidoForm().producto.trim() || !nuevoPedidoForm().precioTotal"
+          class="px-5 py-2 bg-primary-container text-on-primary text-sm font-semibold rounded hover:bg-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          Registrar Pedido
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ──────────────────────────────────────────────
+     Modal: Detalle del Pedido
+────────────────────────────────────────────── -->
+@if (modalDetalleAbierto() && pedidoSeleccionado(); as pedido) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" (click)="cerrarDetalle()">
+    <div class="bg-surface-container-lowest w-full max-w-md rounded-lg border border-surface-variant shadow-md" (click)="$event.stopPropagation()">
+
+      <!-- Cabecera -->
+      <div class="flex items-center justify-between border-b border-surface-variant px-6 py-4">
+        <div>
+          <p class="text-[11px] text-on-surface-variant">#{{ pedido.numeroOrden }}</p>
+          <h2 class="text-lg font-semibold text-on-surface">{{ pedido.cliente }}</h2>
+        </div>
+        <button (click)="cerrarDetalle()" class="text-on-surface-variant hover:text-on-surface transition-colors">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <!-- Cuerpo -->
+      <div class="px-6 py-5 space-y-4">
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Producto</span>
+            <p class="text-sm text-on-surface">{{ pedido.producto }}</p>
+          </div>
+          <div>
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Estado</span>
+            <p class="text-sm text-on-surface font-medium">{{ etiquetaEstado(pedido.estado) }}</p>
+          </div>
+        </div>
+
+        <div>
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Descripción del Grabado</span>
+          <p class="text-sm text-on-surface italic">"{{ pedido.descripcionGrabado }}"</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 bg-surface-container rounded px-4 py-3 border border-surface-dim">
+          <div>
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Total</span>
+            <p class="text-sm font-semibold text-on-surface">{{ formatearPeso(pedido.precioTotal) }}</p>
+          </div>
+          <div>
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Seña</span>
+            <p class="text-sm font-semibold text-on-surface">{{ formatearPeso(pedido.senia) }}</p>
+          </div>
+          <div>
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Saldo</span>
+            <p class="text-sm font-bold text-on-surface">{{ formatearPeso(pedido.saldo) }}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Fecha</span>
+            <p class="text-sm text-on-surface">{{ pedido.fecha.toLocaleDateString('es-AR') }}</p>
+          </div>
+          <div>
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Pago seña</span>
+            <p class="text-sm text-on-surface">{{ pedido.metodoPagoSenia }}</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Pie -->
+      <div class="flex justify-end gap-3 border-t border-surface-variant px-6 py-4">
+        <button
+          (click)="cerrarDetalle()"
+          class="px-4 py-2 border border-outline-variant text-on-surface text-sm rounded hover:bg-surface-container transition-colors"
+        >
+          Cerrar
+        </button>
+        @if (pedido.estado === 'LISTO') {
+          <button
+            (click)="abrirModalEntregar(pedido)"
+            class="px-5 py-2 bg-primary-container text-on-primary text-sm font-semibold rounded hover:bg-primary transition-colors"
+          >
+            @if (pedido.saldo > 0) { Registrar Entrega y Cobrar Saldo } @else { Registrar Entrega }
+          </button>
+        }
+        @if (pedido.estado === 'PENDIENTE' || pedido.estado === 'EN_TALLER') {
+          <button
+            (click)="avanzarEstado(pedido)"
+            class="px-5 py-2 bg-primary-container text-on-primary text-sm font-semibold rounded hover:bg-primary transition-colors"
+          >
+            {{ labelBotonAvanzar(pedido.estado) }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ──────────────────────────────────────────────
+     Modal: Confirmar Entrega y Cobro del Saldo
+────────────────────────────────────────────── -->
+@if (modalEntregarAbierto() && pedidoSeleccionado(); as pedido) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" (click)="cerrarModalEntregar()">
+    <div class="bg-surface-container-lowest w-full max-w-sm rounded-lg border border-surface-variant shadow-md" (click)="$event.stopPropagation()">
+
+      <!-- Cabecera -->
+      <div class="flex items-center justify-between border-b border-surface-variant px-6 py-4">
+        <h2 class="text-lg font-semibold text-on-surface">Registrar Entrega</h2>
+        <button (click)="cerrarModalEntregar()" class="text-on-surface-variant hover:text-on-surface transition-colors">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <!-- Cuerpo -->
+      <div class="px-6 py-5 space-y-4">
+
+        <div class="bg-surface-container rounded px-4 py-3 border border-surface-dim">
+          <p class="text-sm text-on-surface-variant mb-1">Pedido de <strong class="text-on-surface">{{ pedido.cliente }}</strong></p>
+          <p class="text-sm text-on-surface-variant">{{ pedido.producto }}</p>
+        </div>
+
+        @if (pedido.saldo > 0) {
+          <div class="flex items-center justify-between bg-surface-container-high rounded px-4 py-3">
+            <p class="text-sm font-bold uppercase tracking-wider text-on-surface-variant">Saldo a cobrar</p>
+            <p class="text-xl font-bold text-on-surface">{{ formatearPeso(pedido.saldo) }}</p>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">Método de Pago del Saldo *</label>
+            <select
+              [value]="entregarForm().metodoPagoSaldo"
+              (change)="actualizarMetodoPagoSaldo($any($event.target).value)"
+              class="w-full px-3 py-2.5 border border-outline-variant rounded text-sm text-on-surface focus:outline-none focus:border-primary transition-colors bg-surface-container-lowest"
+            >
+              @for (m of metodosPago; track m.value) {
+                <option [value]="m.value">{{ m.label }}</option>
+              }
+            </select>
+          </div>
+        } @else {
+          <div class="bg-surface-container rounded px-4 py-3 border border-surface-dim">
+            <p class="text-sm text-on-surface-variant">Este pedido fue <strong class="text-on-surface">abonado en su totalidad</strong> al momento del encargo.</p>
+          </div>
+        }
+
+      </div>
+
+      <!-- Pie -->
+      <div class="flex justify-end gap-3 border-t border-surface-variant px-6 py-4">
+        <button
+          (click)="cerrarModalEntregar()"
+          class="px-4 py-2 border border-outline-variant text-on-surface text-sm rounded hover:bg-surface-container transition-colors"
+        >
+          Cancelar
+        </button>
+        <button
+          (click)="confirmarEntrega()"
+          class="px-5 py-2 bg-primary-container text-on-primary text-sm font-semibold rounded hover:bg-primary transition-colors"
+        >
+          Confirmar Entrega
+        </button>
+      </div>
+    </div>
+  </div>
+}
+

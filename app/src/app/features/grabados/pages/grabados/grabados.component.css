@@ -1,0 +1,10 @@
+/* Altura mínima del tablero para que ocupe el viewport disponible */
+:host {
+  display: block;
+}
+
+/* Scroll suave en columnas del kanban */
+.overflow-y-auto {
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-dim, #ddd9d8) transparent;
+}
