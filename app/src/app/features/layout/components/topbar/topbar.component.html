@@ -1,0 +1,50 @@
+<header
+  class="sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b border-outline-variant bg-surface/90 px-4 backdrop-blur-md lg:px-8"
+>
+  <!-- Mobile menu button -->
+  <button
+    (click)="menuToggle.emit()"
+    class="flex items-center justify-center rounded p-2 text-on-surface-variant hover:bg-surface-container lg:hidden"
+    aria-label="Abrir menú"
+  >
+    <span class="material-symbols-outlined">menu</span>
+  </button>
+
+  <!-- Brand (mobile) -->
+  <span class="text-base font-bold tracking-widest text-on-surface uppercase lg:hidden">Conrado Platería</span>
+
+  <!-- Suite name (desktop) -->
+  <span class="hidden text-base font-medium text-on-surface lg:block">Panel admin</span>
+
+  <div class="flex items-center gap-2 sm:gap-3">
+    <!-- Estado de caja (sm+) -->
+    @if (cajaService.cajaActiva(); as caja) {
+      <div class="hidden sm:flex items-center gap-2 text-sm text-on-surface-variant">
+        <span class="w-2 h-2 rounded-full bg-green-500 shrink-0"></span>
+        <span>{{ caja.sucursalNombre }}</span>
+        <span class="text-outline-variant">·</span>
+        <span>{{ cajaService.formatearHora(caja.fechaApertura) }}</span>
+        <span class="text-outline-variant">·</span>
+        <span>{{ caja.operador }}</span>
+      </div>
+
+      <!-- Cerrar caja — icono en mobile, completo en sm+ -->
+      <button
+        (click)="cerrarCaja.emit()"
+        class="flex items-center gap-1.5 border border-outline-variant text-on-surface-variant text-xs font-bold tracking-widest uppercase px-2 py-1.5 rounded hover:border-error hover:text-error transition-colors sm:px-3"
+        aria-label="Cerrar caja"
+      >
+        <span class="material-symbols-outlined" style="font-size:16px">lock</span>
+        <span class="hidden sm:inline">Cerrar caja</span>
+      </button>
+    }
+
+    <button class="text-on-surface-variant hover:text-on-surface transition-colors" aria-label="Notificaciones">
+      <span class="material-symbols-outlined">notifications</span>
+    </button>
+    <button class="text-on-surface-variant hover:text-on-surface transition-colors" aria-label="Perfil">
+      <span class="material-symbols-outlined">account_circle</span>
+    </button>
+  </div>
+</header>
+

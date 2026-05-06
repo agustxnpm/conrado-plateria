@@ -1,0 +1,153 @@
+<!-- ═══════════════════════════════════════════
+     MODAL: Apertura de caja (obligatoria) (desactivado por ahora)
+════════════════════════════════════════════ -->
+@if (false && !cajaService.estaAbierta() && !omitirCaja()) {
+  <div class="fixed inset-0 z-100 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div class="w-full max-w-sm mx-4 bg-white rounded-xl shadow-2xl overflow-hidden">
+
+      <!-- Header -->
+      <div class="px-6 pt-7 pb-5 border-b border-outline-variant">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="material-symbols-outlined text-primary" style="font-size:22px">point_of_sale</span>
+          <h2 class="text-xl font-semibold tracking-tight text-on-surface">Apertura de caja</h2>
+        </div>
+        <p class="text-sm text-on-surface-variant">Confirmá la apertura de caja para comenzar a operar.</p>
+      </div>
+
+      <!-- Info del usuario -->
+      @if (authService.usuarioActual(); as usuario) {
+        <div class="px-6 py-5">
+          <div class="bg-surface-container rounded-lg p-4 flex flex-col gap-3">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-on-surface-variant" style="font-size:18px">person</span>
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Operador</p>
+                <p class="text-sm font-semibold text-on-surface">{{ usuario.nombre }}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-on-surface-variant" style="font-size:18px">store</span>
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Sucursal</p>
+                <p class="text-sm font-semibold text-on-surface">{{ usuario.sucursalNombre ?? 'Administración' }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Footer -->
+      <div class="px-6 pb-6 flex flex-col gap-2">
+        <button
+          (click)="confirmarApertura()"
+          class="w-full bg-primary text-on-primary py-3 rounded text-xs font-bold tracking-widest uppercase hover:bg-primary-container transition-colors"
+        >
+          Abrir caja
+        </button>
+        @if (authService.esAdmin()) {
+          <button
+            (click)="saltearCaja()"
+            class="w-full border border-outline-variant text-on-surface-variant py-2.5 rounded text-xs font-medium tracking-widest uppercase hover:bg-surface-container transition-colors"
+          >
+            Entrar sin abrir caja
+          </button>
+        }
+      </div>
+
+    </div>
+  </div>
+}
+
+<!-- ═══════════════════════════════════════════
+     MODAL: Confirmación de cierre de caja
+════════════════════════════════════════════ -->
+@if (modalCierreAbierto()) {
+  <div class="fixed inset-0 z-100 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div class="w-full max-w-sm mx-4 bg-white rounded-xl shadow-2xl overflow-hidden">
+
+      <div class="px-6 pt-7 pb-5 border-b border-outline-variant">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="material-symbols-outlined text-error" style="font-size:22px">lock</span>
+          <h2 class="text-xl font-semibold tracking-tight text-on-surface">Cerrar caja</h2>
+        </div>
+        <p class="text-sm text-on-surface-variant">
+          Esta acción no puede deshacerse. El cierre quedará registrado con la fecha y hora actual.
+        </p>
+      </div>
+
+      <div class="px-6 py-5 flex flex-col gap-4">
+        @if (cajaService.cajaActiva(); as caja) {
+          <div class="bg-surface-container rounded p-4 text-sm text-on-surface space-y-1">
+            <div class="flex justify-between">
+              <span class="text-on-surface-variant">Sucursal</span>
+              <span class="font-medium">{{ caja.sucursalNombre }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-on-surface-variant">Apertura</span>
+              <span class="font-medium">{{ cajaService.formatearHora(caja.fechaApertura) }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-on-surface-variant">Operador</span>
+              <span class="font-medium">{{ caja.operador }}</span>
+            </div>
+          </div>
+        }
+        <div class="flex flex-col gap-1">
+          <label class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Observaciones (opcional)</label>
+          <textarea
+            name="observacionesCierre"
+            [(ngModel)]="observacionesCierre"
+            rows="2"
+            placeholder="Ej: Caja cuadrada, sin novedades."
+            class="w-full border border-outline-variant rounded px-3 py-2.5 text-sm text-on-surface bg-transparent focus:outline-none focus:border-primary transition-colors resize-none"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="px-6 pb-6 flex gap-3">
+        <button
+          (click)="cancelarCierre()"
+          class="flex-1 border border-outline-variant text-on-surface py-2.5 rounded text-xs font-bold tracking-widest uppercase hover:bg-surface-container transition-colors"
+        >
+          Cancelar
+        </button>
+        <button
+          (click)="confirmarCierre()"
+          class="flex-1 bg-error text-on-error py-2.5 rounded text-xs font-bold tracking-widest uppercase hover:bg-on-error-container transition-colors"
+        >
+          Confirmar cierre
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+<!-- Overlay mobile -->
+@if (mobileMenuOpen()) {
+  <div
+    class="fixed inset-0 z-40 bg-black/40 lg:hidden"
+    (click)="toggleMenu()"
+  ></div>
+}
+
+<!-- Sidebar desktop (fijo, oculto en mobile) -->
+<aside class="fixed inset-y-0 left-0 z-50 hidden w-sidebar flex-col border-r border-outline-variant bg-surface-container-low lg:flex">
+  <app-sidebar />
+</aside>
+
+<!-- Sidebar mobile drawer (solo cuando está abierto) -->
+@if (mobileMenuOpen()) {
+  <aside class="fixed inset-y-0 left-0 z-50 flex w-sidebar flex-col border-r border-outline-variant bg-surface-container-low lg:hidden">
+    <app-sidebar />
+  </aside>
+}
+
+<!-- Contenido principal -->
+<div class="flex min-h-screen flex-col lg:ml-sidebar">
+  <app-topbar (menuToggle)="toggleMenu()" (cerrarCaja)="abrirModalCierre()" />
+  <main class="flex-1 p-4 sm:p-6 lg:p-10">
+    <router-outlet />
+  </main>
+</div>
+
