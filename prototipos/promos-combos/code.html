@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Promociones y Combos - Platería</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "error": "#ba1a1a",
+                        "on-secondary": "#ffffff",
+                        "on-surface": "#1c1b1b",
+                        "tertiary-container": "#313334",
+                        "surface-dim": "#ddd9d8",
+                        "primary-container": "#333333",
+                        "on-primary-fixed-variant": "#474747",
+                        "primary": "#1e1e1e",
+                        "surface-container-high": "#ebe7e7",
+                        "surface-bright": "#fdf8f8",
+                        "on-secondary-fixed-variant": "#424750",
+                        "surface-container-highest": "#e5e2e1",
+                        "primary-fixed-dim": "#c8c6c6",
+                        "outline-variant": "#c4c7c7",
+                        "on-background": "#1c1b1b",
+                        "tertiary-fixed-dim": "#c6c6c6",
+                        "tertiary-fixed": "#e2e2e2",
+                        "tertiary": "#1c1e1f",
+                        "inverse-surface": "#313030",
+                        "on-primary-container": "#9c9b9b",
+                        "surface-tint": "#5f5e5e",
+                        "secondary-fixed-dim": "#c2c6d2",
+                        "surface": "#fdf8f8",
+                        "secondary-container": "#dfe2ee",
+                        "secondary": "#5a5e68",
+                        "inverse-primary": "#c8c6c6",
+                        "surface-container-low": "#f7f3f2",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "background": "#fdf8f8",
+                        "on-error-container": "#93000a",
+                        "primary-fixed": "#e4e2e1",
+                        "outline": "#747878",
+                        "on-tertiary-fixed-variant": "#454747",
+                        "on-secondary-container": "#60646e",
+                        "surface-variant": "#e5e2e1",
+                        "on-secondary-fixed": "#171c24",
+                        "on-surface-variant": "#444748",
+                        "secondary-fixed": "#dfe2ee",
+                        "on-tertiary-fixed": "#1a1c1c",
+                        "on-tertiary": "#ffffff",
+                        "surface-container": "#f1edec",
+                        "on-primary-fixed": "#1b1c1c",
+                        "inverse-on-surface": "#f4f0ef",
+                        "on-tertiary-container": "#9a9b9b",
+                        "error-container": "#ffdad6"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    spacing: {
+                        "margin": "40px",
+                        "sidebar_width": "260px",
+                        "gutter": "24px",
+                        "unit": "8px",
+                        "container_max_width": "1440px"
+                    },
+                    fontFamily: {
+                        "headline-lg": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "display": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    fontSize: {
+                        "headline-lg": ["24px", { "lineHeight": "1.3", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "label-caps": ["12px", { "lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                        "display": ["36px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "headline-md": ["20px", { "lineHeight": "1.4", "fontWeight": "500" }],
+                        "body-sm": ["14px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "label-sm": ["12px", { "lineHeight": "1.0", "fontWeight": "500" }],
+                        "body-lg": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background font-body-lg min-h-screen flex">
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-0 h-screen w-[260px] border-r border-outline-variant bg-surface flex flex-col py-8 z-50">
+<div class="px-6 mb-8 flex flex-col gap-1">
+<h1 class="font-headline-lg text-headline-lg text-on-surface uppercase tracking-widest">Platería</h1>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Argentinian Artisans</p>
+</div>
+<div class="flex-1 flex flex-col gap-1 mt-4">
+<a class="flex items-center gap-3 px-6 py-3 text-on-surface-variant font-body-sm text-body-sm hover:bg-surface-container transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center gap-3 px-6 py-3 text-on-surface-variant font-body-sm text-body-sm hover:bg-surface-container transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+                Inventory
+            </a>
+<a class="flex items-center gap-3 px-6 py-3 text-on-surface-variant font-body-sm text-body-sm hover:bg-surface-container transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">point_of_sale</span>
+                POS
+            </a>
+<a class="flex items-center gap-3 px-6 py-3 text-on-surface-variant font-body-sm text-body-sm hover:bg-surface-container transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">precision_manufacturing</span>
+                Engraving
+            </a>
+<!-- Active Tab -->
+<a class="flex items-center gap-3 px-6 py-3 text-on-surface font-body-sm text-body-sm font-bold border-l-4 border-primary bg-surface-container" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">loyalty</span>
+                Promociones
+            </a>
+<a class="flex items-center gap-3 px-6 py-3 text-on-surface-variant font-body-sm text-body-sm hover:bg-surface-container transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">settings</span>
+                Settings
+            </a>
+</div>
+</nav>
+<!-- Main Workspace -->
+<div class="flex-1 ml-[260px] flex flex-col min-h-screen">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-40 w-full border-b border-outline-variant bg-surface/80 backdrop-blur-md flex justify-between items-center h-16 px-8">
+<div class="font-headline-md text-headline-md text-on-surface font-semibold">Management Suite</div>
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+</header>
+<!-- Page Content -->
+<main class="flex-1 p-margin flex flex-col gap-gutter max-w-container_max_width mx-auto w-full">
+<div class="flex justify-between items-end mb-4">
+<div>
+<h2 class="font-display text-display text-on-surface">Promociones y Combos</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2">Gestioná descuentos y paquetes para todas las sucursales.</p>
+</div>
+<div class="flex gap-4">
+<button class="bg-primary text-on-primary px-6 py-3 rounded font-label-caps text-label-caps hover:bg-primary-container transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">add</span>
+                        NUEVA PROMOCIÓN
+                    </button>
+<button class="border border-outline-variant text-on-surface px-6 py-3 rounded font-label-caps text-label-caps hover:bg-surface-container transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">add</span>
+                        NUEVO COMBO
+                    </button>
+</div>
+</div>
+<!-- Bento Layout for Content -->
+<div class="grid grid-cols-12 gap-gutter">
+<!-- Promociones List -->
+<div class="col-span-12 xl:col-span-8 flex flex-col gap-4">
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-6">
+<h3 class="font-headline-md text-headline-md text-on-surface mb-6 border-b border-outline-variant pb-4">Promociones Activas</h3>
+<div class="flex flex-col gap-4">
+<!-- Promo Card 1 -->
+<div class="border border-outline-variant rounded p-4 flex justify-between items-center group hover:border-outline transition-colors">
+<div class="flex flex-col gap-2">
+<div class="flex items-center gap-3">
+<span class="font-body-lg text-body-lg font-semibold text-on-surface">Descuento Verano Anillos</span>
+<span class="px-2 py-1 bg-surface-container text-on-surface text-[10px] font-bold tracking-wider uppercase rounded">15% OFF</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">calendar_today</span>
+                                        01/01/2025 → 31/01/2025
+                                    </div>
+<div class="flex gap-2 mt-1">
+<span class="text-[11px] border border-outline-variant px-2 py-0.5 rounded text-on-surface-variant">Recoleta</span>
+<span class="text-[11px] border border-outline-variant px-2 py-0.5 rounded text-on-surface-variant">Palermo</span>
+<span class="text-[11px] border border-outline-variant px-2 py-0.5 rounded text-on-surface-variant">Anillos</span>
+</div>
+</div>
+<div class="flex flex-col items-end gap-4">
+<span class="flex items-center gap-1 text-[12px] font-medium text-primary">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+                                        Activa
+                                    </span>
+<div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded"><span class="material-symbols-outlined text-[20px]">edit</span></button>
+<button class="p-2 text-on-surface-variant hover:text-error hover:bg-error-container rounded"><span class="material-symbols-outlined text-[20px]">block</span></button>
+</div>
+</div>
+</div>
+<!-- Promo Card 2 -->
+<div class="border border-outline-variant rounded p-4 flex justify-between items-center bg-surface-container-low opacity-60">
+<div class="flex flex-col gap-2">
+<div class="flex items-center gap-3">
+<span class="font-body-lg text-body-lg font-semibold text-on-surface">Black Friday Pulseras</span>
+<span class="px-2 py-1 bg-surface-container text-on-surface text-[10px] font-bold tracking-wider uppercase rounded">20% OFF</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">calendar_today</span>
+                                        24/11/2024 → 27/11/2024
+                                    </div>
+<div class="flex gap-2 mt-1">
+<span class="text-[11px] border border-outline-variant px-2 py-0.5 rounded text-on-surface-variant">Todas las sucursales</span>
+<span class="text-[11px] border border-outline-variant px-2 py-0.5 rounded text-on-surface-variant">Pulseras</span>
+</div>
+</div>
+<div class="flex flex-col items-end gap-4">
+<span class="flex items-center gap-1 text-[12px] font-medium text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-outline-variant"></span>
+                                        Inactiva
+                                    </span>
+<div class="flex gap-2">
+<button class="p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded"><span class="material-symbols-outlined text-[20px]">edit</span></button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Combos List -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-6 mt-4">
+<h3 class="font-headline-md text-headline-md text-on-surface mb-6 border-b border-outline-variant pb-4">Combos Destacados</h3>
+<div class="grid grid-cols-2 gap-4">
+<!-- Combo 1 -->
+<div class="border border-outline-variant rounded p-4 flex flex-col gap-3 group hover:border-outline transition-colors">
+<div class="flex justify-between items-start">
+<span class="font-body-lg text-body-lg font-semibold text-on-surface">Set Gala Argentum</span>
+<span class="flex items-center gap-1 text-[12px] font-medium text-primary">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+                                        Activo
+                                    </span>
+</div>
+<div class="font-headline-md text-headline-md text-on-surface">$45,000</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant bg-surface-container-low p-2 rounded">
+<ul class="list-disc list-inside">
+<li>Cadena de Plata 925 x1</li>
+<li>Dije Sol de Mayo x1</li>
+</ul>
+</div>
+<div class="mt-auto pt-4 flex justify-end gap-2 border-t border-outline-variant opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded"><span class="material-symbols-outlined text-[20px]">edit</span></button>
+<button class="p-2 text-on-surface-variant hover:text-error hover:bg-error-container rounded"><span class="material-symbols-outlined text-[20px]">block</span></button>
+</div>
+</div>
+<!-- Combo 2 -->
+<div class="border border-outline-variant rounded p-4 flex flex-col gap-3 group hover:border-outline transition-colors">
+<div class="flex justify-between items-start">
+<span class="font-body-lg text-body-lg font-semibold text-on-surface">Duo Gaucho</span>
+<span class="flex items-center gap-1 text-[12px] font-medium text-primary">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+                                        Activo
+                                    </span>
+</div>
+<div class="font-headline-md text-headline-md text-on-surface">$28,500</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant bg-surface-container-low p-2 rounded">
+<ul class="list-disc list-inside">
+<li>Cinto de Cuero x1</li>
+<li>Hebilla de Plata x1</li>
+</ul>
+</div>
+<div class="mt-auto pt-4 flex justify-end gap-2 border-t border-outline-variant opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded"><span class="material-symbols-outlined text-[20px]">edit</span></button>
+<button class="p-2 text-on-surface-variant hover:text-error hover:bg-error-container rounded"><span class="material-symbols-outlined text-[20px]">block</span></button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Side Panel Preview (New Promotion Form) -->
+<div class="col-span-12 xl:col-span-4">
+<div class="bg-surface-container-lowest border border-outline-variant rounded sticky top-24">
+<div class="p-6 border-b border-outline-variant flex justify-between items-center">
+<h3 class="font-headline-md text-headline-md text-on-surface">Crear Promoción</h3>
+<button class="text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined">close</span></button>
+</div>
+<div class="p-6 flex flex-col gap-6">
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Nombre</label>
+<input class="w-full border border-outline-variant rounded p-2 text-body-sm focus:border-primary focus:ring-0 bg-transparent transition-colors" placeholder="Ej: Especial Día de la Madre" type="text"/>
+</div>
+<div class="flex gap-4">
+<div class="flex flex-col gap-1 w-1/3">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Descuento (%)</label>
+<input class="w-full border border-outline-variant rounded p-2 text-body-sm focus:border-primary focus:ring-0 bg-transparent transition-colors" placeholder="10" type="number"/>
+</div>
+<div class="flex flex-col gap-1 w-2/3">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Vigencia</label>
+<input class="w-full border border-outline-variant rounded p-2 text-body-sm focus:border-primary focus:ring-0 bg-transparent transition-colors" placeholder="DD/MM/AAAA - DD/MM/AAAA" type="text"/>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Alcance (Sucursales)</label>
+<select class="w-full border border-outline-variant rounded p-2 text-body-sm focus:border-primary focus:ring-0 bg-transparent transition-colors">
+<option>Todas las sucursales</option>
+<option>Recoleta</option>
+<option>Palermo</option>
+</select>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Categorías Aplicables</label>
+<div class="border border-outline-variant rounded p-3 flex flex-wrap gap-2">
+<span class="flex items-center gap-1 text-[12px] bg-surface-container px-2 py-1 rounded text-on-surface">Anillos <button class="hover:text-error"><span class="material-symbols-outlined text-[14px]">close</span></button></span>
+<span class="flex items-center gap-1 text-[12px] bg-surface-container px-2 py-1 rounded text-on-surface">Collares <button class="hover:text-error"><span class="material-symbols-outlined text-[14px]">close</span></button></span>
+<button class="text-[12px] text-on-surface-variant border border-dashed border-outline-variant px-2 py-1 rounded hover:bg-surface-container">Añadir +</button>
+</div>
+</div>
+<div class="flex items-center justify-between pt-4 border-t border-outline-variant">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Estado</span>
+<div class="w-10 h-6 bg-primary rounded-full relative cursor-pointer">
+<div class="w-4 h-4 bg-surface rounded-full absolute right-1 top-1"></div>
+</div>
+</div>
+</div>
+<div class="p-6 border-t border-outline-variant flex gap-4 bg-surface-container-low">
+<button class="flex-1 border border-outline-variant text-on-surface py-3 rounded font-label-caps text-label-caps hover:bg-surface-container transition-colors">CANCELAR</button>
+<button class="flex-1 bg-primary text-on-primary py-3 rounded font-label-caps text-label-caps hover:bg-primary-container transition-colors">GUARDAR</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

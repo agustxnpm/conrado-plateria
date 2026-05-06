@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Platería - Inventory Management</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed": "#1b1c1c",
+                        "on-error-container": "#93000a",
+                        "secondary-fixed": "#dfe2ee",
+                        "on-tertiary": "#ffffff",
+                        "surface-container-low": "#f7f3f2",
+                        "on-tertiary-fixed-variant": "#454747",
+                        "surface-tint": "#5f5e5e",
+                        "on-secondary": "#ffffff",
+                        "surface": "#fdf8f8",
+                        "surface-variant": "#e5e2e1",
+                        "background": "#fdf8f8",
+                        "on-surface": "#1c1b1b",
+                        "on-secondary-container": "#60646e",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container": "#f1edec",
+                        "inverse-primary": "#c8c6c6",
+                        "on-primary": "#ffffff",
+                        "primary-fixed-dim": "#c8c6c6",
+                        "on-secondary-fixed": "#171c24",
+                        "error-container": "#ffdad6",
+                        "secondary": "#5a5e68",
+                        "inverse-surface": "#313030",
+                        "tertiary-fixed": "#e2e2e2",
+                        "on-error": "#ffffff",
+                        "tertiary-container": "#313334",
+                        "on-primary-container": "#9c9b9b",
+                        "inverse-on-surface": "#f4f0ef",
+                        "secondary-container": "#dfe2ee",
+                        "tertiary": "#1c1e1f",
+                        "primary-container": "#333333",
+                        "outline-variant": "#c4c7c7",
+                        "on-secondary-fixed-variant": "#424750",
+                        "on-background": "#1c1b1b",
+                        "on-primary-fixed-variant": "#474747",
+                        "on-tertiary-container": "#9a9b9b",
+                        "primary": "#1e1e1e",
+                        "surface-container-high": "#ebe7e7",
+                        "primary-fixed": "#e4e2e1",
+                        "surface-dim": "#ddd9d8",
+                        "surface-container-highest": "#e5e2e1",
+                        "secondary-fixed-dim": "#c2c6d2",
+                        "outline": "#747878",
+                        "surface-bright": "#fdf8f8",
+                        "tertiary-fixed-dim": "#c6c6c6",
+                        "on-tertiary-fixed": "#1a1c1c",
+                        "error": "#ba1a1a",
+                        "on-surface-variant": "#444748"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "container_max_width": "1440px",
+                        "margin": "40px",
+                        "unit": "8px",
+                        "sidebar_width": "260px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "display": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "body-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["20px", { "lineHeight": "1.4", "fontWeight": "500" }],
+                        "label-sm": ["12px", { "lineHeight": "1.0", "fontWeight": "500" }],
+                        "headline-lg": ["24px", { "lineHeight": "1.3", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "display": ["36px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "label-caps": ["12px", { "lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                        "body-sm": ["14px", { "lineHeight": "1.5", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface flex min-h-screen">
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-0 h-screen w-[260px] border-r border-r border-neutral-200 dark:border-neutral-800 bg-slate-50 dark:bg-slate-900 text-neutral-800 dark:text-neutral-100 font-inter tracking-tight z-50">
+<div class="flex flex-col h-full py-8">
+<div class="px-6 mb-8 flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-surface-variant flex items-center justify-center overflow-hidden border border-outline-variant">
+<img alt="Store Manager Profile" class="w-full h-full object-cover" data-alt="professional portrait of a store manager in a minimalist setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9tOww1DFd1lBLs9PqzUZhgjSepf_Xg4dd4WXUh-lrDHohnnJu1fawIt0p8GJ9etjmxcZsMwPzdZgX0svUP17Wy5fBdHnRlD9rnWRlybB_33HiZHI_Sye_zDYrARqDISuIXTbkmgTRIp0zoz-CmW1b1DlgKEXx8H7lSErZy9p_iptig94gAvaMIyYrHEZBVMqp9G13YT3XMDXnScLlXO6ZjAajOcqpGNo5wVGrFE9VZtOdc8PQqEfbpFE2lGhnRHqRw35cGC2nVXU"/>
+</div>
+<div>
+<h1 class="text-xl font-bold tracking-widest text-neutral-800 dark:text-neutral-100 uppercase">Platería</h1>
+<p class="text-label-sm text-on-surface-variant mt-1">Argentinian Artisans</p>
+</div>
+</div>
+<div class="flex-1 flex flex-col gap-2">
+<a class="flex items-center gap-3 px-6 py-3 text-neutral-500 dark:text-neutral-400 font-medium hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Tablero</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-neutral-900 dark:text-white font-bold border-l-4 border-neutral-800 dark:border-neutral-200 bg-neutral-100/50 dark:bg-neutral-800/50 opacity-80 transition-opacity" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span>Inventario</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-neutral-500 dark:text-neutral-400 font-medium hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="point_of_sale">point_of_sale</span>
+<span>POS</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-neutral-500 dark:text-neutral-400 font-medium hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="precision_manufacturing">precision_manufacturing</span>
+<span>Grabado</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-neutral-500 dark:text-neutral-400 font-medium hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span>Configuración</span>
+</a>
+</div>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="flex-1 ml-[260px] flex flex-col min-h-screen">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-40 w-full border-b border-neutral-200 dark:border-neutral-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md text-neutral-800 dark:text-neutral-100 font-inter text-sm">
+<div class="flex justify-between items-center h-16 px-8">
+<div class="font-semibold text-neutral-900 dark:text-white hidden">Management Suite</div>
+<div class="flex-1 flex justify-end items-center gap-4">
+<div class="flex items-center gap-4 text-neutral-500 dark:text-neutral-400">
+<button class="hover:text-neutral-900 dark:hover:text-white focus-within:ring-1 focus-within:ring-neutral-400 rounded-full p-2">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="hover:text-neutral-900 dark:hover:text-white focus-within:ring-1 focus-within:ring-neutral-400 rounded-full p-2">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+</button>
+</div>
+</div>
+</div>
+</header>
+<!-- Canvas -->
+<div class="p-margin max-w-container_max_width mx-auto w-full flex-1">
+<div class="mb-8 flex justify-between items-end">
+<div>
+<h2 class="font-display text-display text-primary">Inventario</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant mt-2">Gestionar stock de plata y precios.</p>
+</div>
+<button class="bg-primary-container text-on-primary font-label-caps text-label-caps px-6 py-3 rounded hover:bg-surface-tint transition-colors">
+                    AGREGAR ARTÍCULO
+                </button>
+</div>
+<!-- Filters & Search -->
+<div class="flex gap-4 mb-6">
+<div class="relative flex-1 max-w-md">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline" data-icon="search">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface-container-lowest border border-outline-variant rounded focus:border-primary focus:ring-0 font-body-sm text-body-sm text-on-surface placeholder-on-surface-variant" placeholder="Buscar inventario..." type="text"/>
+</div>
+<button class="px-4 py-2 border border-outline-variant rounded bg-surface-container-lowest text-on-surface font-label-sm text-label-sm hover:bg-surface-variant transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]" data-icon="filter_list">filter_list</span>
+                    Filtrar
+                </button>
+<button class="px-4 py-2 border border-outline-variant rounded bg-surface-container-lowest text-on-surface font-label-sm text-label-sm hover:bg-surface-variant transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]" data-icon="sort">sort</span>
+                    Ordenar
+                </button>
+</div>
+<!-- Data Table -->
+<div class="bg-surface-container-lowest border border-surface-variant rounded-lg overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-surface-variant bg-surface-container text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-4 px-6 font-medium">Nombre del Artículo</th>
+<th class="py-4 px-6 font-medium">Material</th>
+<th class="py-4 px-6 font-medium">SKU</th>
+<th class="py-4 px-6 font-medium">Nivel de Stock</th>
+<th class="py-4 px-6 font-medium text-right">Precio</th>
+<th class="py-4 px-6 font-medium text-center">Acciones</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm text-on-surface divide-y divide-surface-variant">
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="py-4 px-6 flex items-center gap-4">
+<div class="w-12 h-12 bg-surface-variant rounded overflow-hidden border border-surface-variant">
+<img alt="Luna Silver Cuff" class="w-full h-full object-cover" data-alt="close up of a minimalist brushed silver cuff bracelet on dark stone" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBiemxPAADB5FGJE2YactMmmDSdC781lLkReMqdfyiKlcHx1CYPkevVlE5UMhM7JuuFAuKj1Y9yB2uk9b81wNRcrsM7Y-aVkCxvFpOVVsms72l554BF0mJ-gehGHgnbIc-n5jN4XRXhaurt0u-FZn46DOb7t-ozVfnwt8gGD1SNQSXITTAsOkfT0gWukk9y7UmSdwEgIqubk7e1gkW0RxZto0noG1Sdav0qbRzMIlc_8Kl5ceTCZGLoDoOqW3Ww7VGkFhd4ML7TIFk"/>
+</div>
+<span class="font-medium">Luna Silver Cuff</span>
+</td>
+<td class="py-4 px-6 text-on-surface-variant">.925 Sterling Silver</td>
+<td class="py-4 px-6 text-on-surface-variant font-mono text-xs">CUF-925-01</td>
+<td class="py-4 px-6">
+<span class="inline-flex items-center px-2 py-1 bg-surface-container-high text-primary font-label-caps text-[10px] rounded border border-outline-variant">
+                                    EN STOCK (24)
+                                </span>
+</td>
+<td class="py-4 px-6 text-right font-medium">$245.00</td>
+<td class="py-4 px-6 text-center">
+<button class="text-outline hover:text-primary transition-colors opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined text-[20px]" data-icon="more_horiz">more_horiz</span>
+</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="py-4 px-6 flex items-center gap-4">
+<div class="w-12 h-12 bg-surface-variant rounded overflow-hidden border border-surface-variant">
+<img alt="Pampa Chain Necklace" class="w-full h-full object-cover" data-alt="thick silver chain necklace laid elegantly on black leather surface" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJnkO71B4s68uQc9l858JlCXRPDnN17Sz0205HT7V-cCvpr_sKH7Ty6Y1ucJUZVbovybfnHpePj57Dzx8A_ktcqRYqwbnd0r-pY4sH0F2dnjEIYWtHtObwCz2b5KyWhqws1jxrwAKhG11aMswNSnFabTve_Tt7bmRuYvN5wVpR9l2etEXFt21SYVGxdZpCSoHWS4YS4evXZidQHwiDpfUH3RCd9weR6u9ZPCzWYDF41U_n8yZLAaQyE_0imBecuoZ6KzK0MNrzMaE"/>
+</div>
+<span class="font-medium">Pampa Chain Necklace</span>
+</td>
+<td class="py-4 px-6 text-on-surface-variant">.925 Sterling Silver</td>
+<td class="py-4 px-6 text-on-surface-variant font-mono text-xs">NCK-925-08</td>
+<td class="py-4 px-6">
+<span class="inline-flex items-center px-2 py-1 bg-surface-container-high text-primary font-label-caps text-[10px] rounded border border-outline-variant">
+                                    STOCK BAJO (3)
+                                </span>
+</td>
+<td class="py-4 px-6 text-right font-medium">$480.00</td>
+<td class="py-4 px-6 text-center">
+<button class="text-outline hover:text-primary transition-colors opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined text-[20px]" data-icon="more_horiz">more_horiz</span>
+</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="py-4 px-6 flex items-center gap-4">
+<div class="w-12 h-12 bg-surface-variant rounded overflow-hidden border border-surface-variant">
+<img alt="Andes Statement Ring" class="w-full h-full object-cover" data-alt="chunky architectural silver ring resting on dark grey slate" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjyxvRKPcbziQZHa-Y18CUI8HzC1SfmPyCswClJsvtGy5GlVeAVjIOncJkaST10L184mqiL9Jdl050or8CPeqDX5c4F7G06-DzCSfMu4Xb6RvGrdieZtNlGKnohTabybRqPW0zf32QnvPC99FjyJArC_zxGfxHdX37wV27h8qMLLHSE1LOkuWb2uqdk2nL-XU-r4BBxyz3-yf1ZLo3UDMmd0CRLMn8sIMRugEbE5qG1rGXHQQOgMYZsxlVJJRhjKykLeDELXoo3FU"/>
+</div>
+<span class="font-medium">Andes Statement Ring</span>
+</td>
+<td class="py-4 px-6 text-on-surface-variant">.925 Sterling / Onyx</td>
+<td class="py-4 px-6 text-on-surface-variant font-mono text-xs">RNG-925-12</td>
+<td class="py-4 px-6">
+<span class="inline-flex items-center px-2 py-1 bg-surface-container-high text-primary font-label-caps text-[10px] rounded border border-outline-variant">
+                                    EN STOCK (15)
+                                </span>
+</td>
+<td class="py-4 px-6 text-right font-medium">$310.00</td>
+<td class="py-4 px-6 text-center">
+<button class="text-outline hover:text-primary transition-colors opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined text-[20px]" data-icon="more_horiz">more_horiz</span>
+</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="py-4 px-6 flex items-center gap-4">
+<div class="w-12 h-12 bg-surface-variant rounded overflow-hidden border border-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-outline" data-icon="image">image</span>
+</div>
+<span class="font-medium">Gaucho Belt Buckle</span>
+</td>
+<td class="py-4 px-6 text-on-surface-variant">Alpaca Silver</td>
+<td class="py-4 px-6 text-on-surface-variant font-mono text-xs">BCK-ALP-01</td>
+<td class="py-4 px-6">
+<span class="inline-flex items-center px-2 py-1 bg-surface-container-highest text-outline font-label-caps text-[10px] rounded border border-outline-variant">
+                                    SIN STOCK
+                                </span>
+</td>
+<td class="py-4 px-6 text-right font-medium">$185.00</td>
+<td class="py-4 px-6 text-center">
+<button class="text-outline hover:text-primary transition-colors opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined text-[20px]" data-icon="more_horiz">more_horiz</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination -->
+<div class="mt-6 flex justify-between items-center text-label-sm text-on-surface-variant font-label-sm">
+<div>Mostrando 1-4 de 124 artículos</div>
+<div class="flex gap-2">
+<button class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-variant transition-colors disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined text-[16px]" data-icon="chevron_left">chevron_left</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[16px]" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+</body></html>

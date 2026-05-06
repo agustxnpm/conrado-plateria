@@ -1,0 +1,26 @@
+# Dependencies
+app/node_modules/
+
+# Angular build output
+app/dist/
+app/.angular/
+
+# Java build output
+api/target/
+
+# Environment / secrets
+.env
+*.env.local
+
+# IDE
+.idea/
+*.iml
+.vscode/settings.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
