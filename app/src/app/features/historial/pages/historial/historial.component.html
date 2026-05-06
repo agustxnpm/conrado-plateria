@@ -245,11 +245,11 @@
   <!-- ═══════════════════════════════════════════
        DESKTOP: Tabla (>= md)
   ════════════════════════════════════════════ -->
-  <div class="hidden md:block overflow-x-auto rounded-lg border border-outline-variant">
-    <table class="w-full min-w-190 text-sm">
+  <div class="hidden md:block overflow-x-auto bg-surface-container-lowest border border-surface-variant rounded-lg overflow-hidden">
+    <table class="w-full min-w-190 text-sm text-left border-collapse">
 
       <thead>
-        <tr class="border-b border-outline-variant bg-surface-container-low">
+        <tr class="border-b border-surface-variant bg-surface-container">
           <th class="w-24 px-4 py-3 text-left text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">N°</th>
 
           <th class="w-36 px-4 py-3 text-left">
@@ -290,7 +290,7 @@
         </tr>
       </thead>
 
-      <tbody>
+      <tbody class="divide-y divide-surface-variant">
         @for (venta of ventasPaginadas(); track venta.id) {
           <tr
             (click)="toggleExpand(venta.id)"

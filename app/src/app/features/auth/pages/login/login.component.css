@@ -1,0 +1,21 @@
+.bg-image {
+  background-image: url('/logo_conrado_upscayl_4x_upscayl-standard-4x.png');
+  background-size: 50%;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: background-position 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (min-width: 1024px) {
+  .login-card {
+    transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .bg-image.animated {
+    background-position: 15% center;
+  }
+
+  .login-card.animated {
+    transform: translateX(20vw);
+  }
+}

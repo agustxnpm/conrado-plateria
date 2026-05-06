@@ -132,7 +132,7 @@
 }
 
 <!-- Sidebar desktop (fijo, oculto en mobile) -->
-<aside class="fixed inset-y-0 left-0 z-50 hidden w-sidebar flex-col border-r border-outline-variant bg-surface-container-low lg:flex">
+<aside class="fixed inset-y-0 left-0 z-50 hidden w-sidebar flex-col border-r border-outline-variant bg-surface-container-low/70 lg:flex">
   <app-sidebar />
 </aside>
 
@@ -146,8 +146,18 @@
 <!-- Contenido principal -->
 <div class="flex min-h-screen flex-col lg:ml-sidebar">
   <app-topbar (menuToggle)="toggleMenu()" (cerrarCaja)="abrirModalCierre()" />
-  <main class="flex-1 p-4 sm:p-6 lg:p-10">
-    <router-outlet />
+  <main class="relative flex-1 p-4 sm:p-6 lg:p-10">
+    <!-- Fondo fijo confinado al área del contenido (excluye el sidebar) -->
+    <div
+      class="fixed inset-y-0 right-0 -z-10 lg:left-sidebar left-0"
+      style="background-image: url('/logo_conrado_upscayl_4x_upscayl-standard-4x.png'); background-size: 817cover; background-position: center;"
+    ></div>
+    <!-- Overlay para mantener legibilidad -->
+    <div class="absolute inset-0 bg-background/70"></div>
+    <!-- Contenido por encima del overlay -->
+    <div class="relative z-10">
+      <router-outlet />
+    </div>
   </main>
 </div>
 

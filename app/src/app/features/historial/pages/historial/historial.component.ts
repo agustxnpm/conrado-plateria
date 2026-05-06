@@ -199,7 +199,7 @@ export class HistorialComponent {
   }
 
   rowClass(id: string): string {
-    const base = 'border-b border-outline-variant cursor-pointer transition-colors hover:bg-surface-container-low';
+    const base = 'cursor-pointer transition-colors hover:bg-surface-container-low';
     return this.estaExpandida(id) ? `${base} bg-surface-container-low` : base;
   }
 

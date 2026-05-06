@@ -3,7 +3,7 @@
      style="height: calc(100vh - 4rem)">
 
   <!-- ─── Panel izquierdo: grilla de productos ─── -->
-  <section class="flex-1 flex flex-col overflow-hidden bg-background">
+  <section class="flex-1 flex flex-col overflow-hidden">
 
     <!-- Encabezado + búsqueda + tabs de categoría -->
     <div class="px-8 pt-8 pb-0 shrink-0">
@@ -58,7 +58,7 @@
         @for (producto of productosFiltrados(); track producto.id) {
           <div
             (click)="agregarProducto(producto)"
-            class="group bg-surface-container-lowest border border-surface-variant rounded overflow-hidden hover:border-outline transition-colors cursor-pointer flex flex-col"
+            class="group bg-surface-container-lowest border border-surface-variant rounded overflow-hidden hover:border-outline transition-colors cursor-pointer flex flex-col opacity-95"
           >
             <!-- Imagen -->
             <div class="aspect-square bg-surface-container relative overflow-hidden">
@@ -98,7 +98,7 @@
   </section>
 
   <!-- ─── Panel derecho: carrito y cobro ─── -->
-  <aside class="w-100 shrink-0 border-l border-surface-variant bg-surface-container-lowest flex flex-col shadow-[-4px_0_20px_rgba(0,0,0,0.04)]">
+  <aside class="w-100 shrink-0 border-l border-surface-variant bg-surface-container-lowest/0 backdrop-blur-sm flex flex-col shadow-[-4px_0_20px_rgba(0,0,0,0.04)]">
 
     <!-- Header del carrito -->
     <div class="px-6 py-4 border-b border-surface-variant bg-surface-bright flex justify-between items-center shrink-0">
