@@ -1,0 +1,8 @@
+:host {
+  display: block;
+}
+
+.overflow-y-auto {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-surface-dim, #ddd9d8) transparent;
+}

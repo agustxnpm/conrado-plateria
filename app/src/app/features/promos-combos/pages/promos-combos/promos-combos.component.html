@@ -1,0 +1,458 @@
+<!-- Encabezado de página -->
+<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <h1 class="text-3xl font-semibold tracking-tight text-primary">Promociones y Combos</h1>
+    <p class="mt-1 text-sm text-on-surface-variant">Gestioná descuentos y paquetes para todas las sucursales.</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <button
+      (click)="abrirPanelPromo()"
+      class="inline-flex items-center gap-2 bg-primary text-on-primary text-xs font-bold tracking-widest uppercase px-4 py-3 rounded hover:bg-primary-container transition-colors"
+    >
+      <span class="material-symbols-outlined" style="font-size:16px">add</span>
+      <span class="hidden sm:inline">Nueva </span>Promoción
+    </button>
+    <button
+      (click)="abrirPanelCombo()"
+      class="inline-flex items-center gap-2 border border-outline-variant text-on-surface text-xs font-bold tracking-widest uppercase px-4 py-3 rounded hover:bg-surface-container transition-colors"
+    >
+      <span class="material-symbols-outlined" style="font-size:16px">add</span>
+      <span class="hidden sm:inline">Nuevo </span>Combo
+    </button>
+  </div>
+</div>
+
+<!-- Grid principal -->
+<div class="grid grid-cols-12 gap-6">
+
+  <!-- Columna izquierda: listas -->
+  <div [class]="clasesColumnaLista()">
+
+    <!-- Sección Promociones -->
+    <div class="bg-surface-container-lowest border border-outline-variant rounded p-6">
+      <h3 class="text-lg font-medium text-on-surface mb-5 pb-4 border-b border-outline-variant">
+        Promociones Activas
+      </h3>
+      <div class="flex flex-col gap-4">
+        @for (promo of promociones(); track promo.id) {
+          <div
+            class="border border-outline-variant rounded p-4 flex justify-between items-center group hover:border-outline transition-colors"
+            [class.opacity-60]="!promo.activa"
+            [class.bg-surface-container-low]="!promo.activa"
+          >
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center gap-3 flex-wrap">
+                <span class="text-base font-semibold text-on-surface">{{ promo.nombre }}</span>
+                <span class="px-2 py-0.5 bg-surface-container text-on-surface text-[10px] font-bold tracking-wider uppercase rounded">
+                  {{ formatearDescuento(promo) }}
+                </span>
+              </div>
+              <div class="text-sm text-on-surface-variant flex items-center gap-1.5">
+                <span class="material-symbols-outlined" style="font-size:15px">calendar_today</span>
+                {{ formatearFecha(promo.fechaDesde) }} → {{ formatearFecha(promo.fechaHasta) }}
+              </div>
+              <div class="flex flex-wrap gap-2 mt-1">
+                <span class="text-[11px] border border-outline-variant px-2 py-0.5 rounded text-on-surface-variant">
+                  {{ alcanceTexto(promo) }}
+                </span>
+                @for (cat of promo.categorias; track cat) {
+                  <span class="text-[11px] border border-outline-variant px-2 py-0.5 rounded text-on-surface-variant">
+                    {{ cat }}
+                  </span>
+                }
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-3 shrink-0 ml-4">
+              @if (promo.activa) {
+                <span class="flex items-center gap-1.5 text-xs font-medium text-primary">
+                  <span class="w-2 h-2 rounded-full bg-primary"></span>
+                  Activa
+                </span>
+              } @else {
+                <span class="flex items-center gap-1.5 text-xs font-medium text-on-surface-variant">
+                  <span class="w-2 h-2 rounded-full bg-outline-variant"></span>
+                  Inactiva
+                </span>
+              }
+              <div class="flex gap-1 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                <button
+                  (click)="editarPromocion(promo)"
+                  class="p-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded"
+                  title="Editar"
+                >
+                  <span class="material-symbols-outlined" style="font-size:18px">edit</span>
+                </button>
+                <button
+                  (click)="togglePromocion(promo.id)"
+                  class="p-1.5 text-on-surface-variant hover:text-error hover:bg-error-container rounded"
+                  [title]="promo.activa ? 'Desactivar' : 'Activar'"
+                >
+                  <span class="material-symbols-outlined" style="font-size:18px">{{ promo.activa ? 'block' : 'check_circle' }}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+        @empty {
+          <div class="flex flex-col items-center justify-center py-10 text-on-surface-variant gap-2">
+            <span class="material-symbols-outlined" style="font-size:32px">loyalty</span>
+            <span class="text-sm">Sin promociones registradas</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Sección Combos -->
+    <div class="bg-surface-container-lowest border border-outline-variant rounded p-6">
+      <h3 class="text-lg font-medium text-on-surface mb-5 pb-4 border-b border-outline-variant">
+        Combos Destacados
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        @for (combo of combos(); track combo.id) {
+          <div class="border border-outline-variant rounded p-4 flex flex-col gap-3 group hover:border-outline transition-colors">
+            <div class="flex justify-between items-start">
+              <span class="text-base font-semibold text-on-surface">{{ combo.nombre }}</span>
+              @if (combo.activo) {
+                <span class="flex items-center gap-1.5 text-xs font-medium text-primary shrink-0">
+                  <span class="w-2 h-2 rounded-full bg-primary"></span>
+                  Activo
+                </span>
+              } @else {
+                <span class="flex items-center gap-1.5 text-xs font-medium text-on-surface-variant shrink-0">
+                  <span class="w-2 h-2 rounded-full bg-outline-variant"></span>
+                  Inactivo
+                </span>
+              }
+            </div>
+            <div class="text-xl font-medium text-on-surface">{{ formatearPeso(combo.precio) }}</div>
+            <div class="text-sm text-on-surface-variant bg-surface-container-low p-3 rounded">
+              <ul class="list-disc list-inside space-y-0.5">
+                @for (item of combo.items; track $index) {
+                  <li>{{ item.nombre }} x{{ item.cantidad }}</li>
+                }
+              </ul>
+            </div>
+            <div class="mt-auto pt-3 flex justify-end gap-1 border-t border-outline-variant md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+              <button
+                (click)="editarCombo(combo)"
+                class="p-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded"
+                title="Editar"
+              >
+                <span class="material-symbols-outlined" style="font-size:18px">edit</span>
+              </button>
+              <button
+                (click)="toggleCombo(combo.id)"
+                class="p-1.5 text-on-surface-variant hover:text-error hover:bg-error-container rounded"
+                [title]="combo.activo ? 'Desactivar' : 'Activar'"
+              >
+                <span class="material-symbols-outlined" style="font-size:18px">{{ combo.activo ? 'block' : 'check_circle' }}</span>
+              </button>
+            </div>
+          </div>
+        }
+        @empty {
+          <div class="col-span-2 flex flex-col items-center justify-center py-10 text-on-surface-variant gap-2">
+            <span class="material-symbols-outlined" style="font-size:32px">inventory_2</span>
+            <span class="text-sm">Sin combos registrados</span>
+          </div>
+        }
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Panel lateral: formulario -->
+  @if (panelAbierto()) {
+    <!-- Backdrop mobile -->
+    <div class="fixed inset-0 bg-black/40 z-40 xl:hidden" (click)="cerrarPanel()"></div>
+
+    <div class="fixed inset-x-3 top-3 bottom-3 z-50 flex flex-col xl:relative xl:inset-auto xl:z-auto xl:col-span-4 xl:block">
+      <div class="bg-surface-container-lowest border border-outline-variant rounded flex flex-col h-full xl:h-auto xl:sticky xl:top-6">
+
+        <!-- Header del panel -->
+        <div class="px-6 py-4 border-b border-outline-variant flex justify-between items-center">
+          <h3 class="text-lg font-medium text-on-surface">{{ getPanelTitulo() }}</h3>
+          <button
+            (click)="cerrarPanel()"
+            class="text-on-surface-variant hover:text-on-surface transition-colors"
+          >
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <!-- Formulario Promoción -->
+        @if (panelAbierto() === 'PROMO') {
+          <div class="p-6 flex flex-col gap-5 overflow-y-auto flex-1 xl:max-h-[70vh]">
+
+            <!-- Nombre -->
+            <div class="flex flex-col gap-1">
+              <label class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Nombre</label>
+              <input
+                type="text"
+                name="promoNombre"
+                [(ngModel)]="promoForm.nombre"
+                placeholder="Ej: Especial Día de la Madre"
+                class="w-full border border-outline-variant rounded px-3 py-2 text-sm text-on-surface bg-transparent focus:outline-none focus:border-primary transition-colors"
+              />
+            </div>
+
+            <!-- Tipo de descuento -->
+            <div class="flex flex-col gap-1">
+              <label class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Tipo de descuento</label>
+              <select
+                name="promoTipoDescuento"
+                [(ngModel)]="promoForm.tipoDescuento"
+                class="w-full border border-outline-variant rounded px-3 py-2 text-sm text-on-surface bg-transparent focus:outline-none focus:border-primary transition-colors"
+              >
+                <option value="PORCENTUAL">Porcentual (%)</option>
+                <option value="PRECIO_FIJO">Precio fijo ($)</option>
+              </select>
+            </div>
+
+            <!-- Descuento + Vigencia -->
+            <div class="flex flex-col sm:flex-row gap-3">
+              <div class="flex flex-col gap-1 sm:w-2/5">
+                <label class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">
+                  {{ promoForm.tipoDescuento === 'PORCENTUAL' ? 'Descuento (%)' : 'Monto ($)' }}
+                </label>
+                <input
+                  type="number"
+                  name="promoDescuento"
+                  [(ngModel)]="promoForm.descuento"
+                  min="0"
+                  placeholder="10"
+                  class="w-full border border-outline-variant rounded px-3 py-2 text-sm text-on-surface bg-transparent focus:outline-none focus:border-primary transition-colors"
+                />
+              </div>
+              <div class="flex flex-col gap-1 flex-1">
+                <label class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Desde</label>
+                <input
+                  type="date"
+                  name="promoFechaDesde"
+                  [(ngModel)]="promoForm.fechaDesde"
+                  class="w-full border border-outline-variant rounded px-3 py-2 text-sm text-on-surface bg-transparent focus:outline-none focus:border-primary transition-colors"
+                />
+              </div>
+              <div class="flex flex-col gap-1 flex-1">
+                <label class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Hasta</label>
+                <input
+                  type="date"
+                  name="promoFechaHasta"
+                  [(ngModel)]="promoForm.fechaHasta"
+                  class="w-full border border-outline-variant rounded px-3 py-2 text-sm text-on-surface bg-transparent focus:outline-none focus:border-primary transition-colors"
+                />
+              </div>
+            </div>
+
+            <!-- Alcance (sucursal) -->
+            <div class="flex flex-col gap-1">
+              <label class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Alcance (Sucursales)</label>
+              <select
+                name="promoAlcance"
+                [(ngModel)]="promoForm.alcance"
+                class="w-full border border-outline-variant rounded px-3 py-2 text-sm text-on-surface bg-transparent focus:outline-none focus:border-primary transition-colors"
+              >
+                <option value="TODAS">Todas las sucursales</option>
+                @for (suc of sucursales; track suc) {
+                  <option [value]="suc">{{ suc }}</option>
+                }
+              </select>
+            </div>
+
+            <!-- Categorías -->
+            <div class="flex flex-col gap-2">
+              <label class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Categorías aplicables</label>
+              <div class="flex gap-2">
+                <select
+                  name="nuevaCategoria"
+                  [(ngModel)]="nuevaCategoriaInput"
+                  class="flex-1 border border-outline-variant rounded px-3 py-2 text-sm text-on-surface bg-transparent focus:outline-none focus:border-primary transition-colors"
+                >
+                  <option value="">Seleccionar categoría</option>
+                  @for (cat of categorias; track cat) {
+                    <option [value]="cat">{{ cat }}</option>
+                  }
+                </select>
+                <button
+                  type="button"
+                  (click)="agregarCategoria()"
+                  class="px-3 py-2 border border-dashed border-outline-variant rounded text-sm text-on-surface-variant hover:bg-surface-container transition-colors"
+                >
+                  Añadir
+                </button>
+              </div>
+              @if (promoForm.categorias.length > 0) {
+                <div class="flex flex-wrap gap-2">
+                  @for (cat of promoForm.categorias; track cat) {
+                    <span class="inline-flex items-center gap-1 text-xs bg-surface-container px-2 py-1 rounded text-on-surface">
+                      {{ cat }}
+                      <button
+                        type="button"
+                        (click)="quitarCategoria(cat)"
+                        class="hover:text-error transition-colors"
+                      >
+                        <span class="material-symbols-outlined" style="font-size:14px">close</span>
+                      </button>
+                    </span>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Estado -->
+            <div class="flex items-center justify-between pt-2 border-t border-outline-variant">
+              <span class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Estado</span>
+              <button
+                type="button"
+                (click)="togglePromoActiva()"
+                class="w-10 h-6 rounded-full relative transition-colors"
+                [class]="promoForm.activa ? 'bg-primary' : 'bg-outline-variant'"
+                [title]="promoForm.activa ? 'Activa' : 'Inactiva'"
+              >
+                <span
+                  class="w-4 h-4 bg-surface rounded-full absolute top-1 transition-all"
+                  [class]="promoForm.activa ? 'right-1' : 'left-1'"
+                ></span>
+              </button>
+            </div>
+
+          </div>
+        }
+
+        <!-- Formulario Combo -->
+        @if (panelAbierto() === 'COMBO') {
+          <div class="p-6 flex flex-col gap-5 overflow-y-auto flex-1 xl:max-h-[70vh]">
+
+            <!-- Nombre -->
+            <div class="flex flex-col gap-1">
+              <label class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Nombre</label>
+              <input
+                type="text"
+                name="comboNombre"
+                [(ngModel)]="comboForm.nombre"
+                placeholder="Ej: Set Gala Argentum"
+                class="w-full border border-outline-variant rounded px-3 py-2 text-sm text-on-surface bg-transparent focus:outline-none focus:border-primary transition-colors"
+              />
+            </div>
+
+            <!-- Precio -->
+            <div class="flex flex-col gap-1">
+              <label class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Precio del combo ($)</label>
+              <input
+                type="number"
+                name="comboPrecio"
+                [(ngModel)]="comboForm.precio"
+                min="0"
+                placeholder="45000"
+                class="w-full border border-outline-variant rounded px-3 py-2 text-sm text-on-surface bg-transparent focus:outline-none focus:border-primary transition-colors"
+              />
+            </div>
+
+            <!-- Productos del combo -->
+            <div class="flex flex-col gap-2">
+              <label class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Productos incluidos</label>
+              <div class="flex flex-col gap-2">
+                @for (item of comboForm.items; track $index; let idx = $index) {
+                  <div class="flex gap-2 items-center">
+                    <div class="flex-1 relative">
+                      <input
+                        type="text"
+                        [name]="'itemNombre' + idx"
+                        [ngModel]="item.nombre"
+                        (ngModelChange)="onNombreItemChange($event, idx)"
+                        (focus)="abrirTypeahead(idx)"
+                        (blur)="cerrarTypeahead()"
+                        placeholder="Nombre del producto"
+                        autocomplete="off"
+                        class="w-full border border-outline-variant rounded px-3 py-2 text-sm text-on-surface bg-transparent focus:outline-none focus:border-primary transition-colors"
+                      />
+                      @if (typeaheadIndice() === idx && sugerencias().length > 0) {
+                        <ul class="absolute top-full left-0 right-0 z-20 mt-1 bg-surface-container-lowest border border-outline-variant rounded shadow-lg max-h-48 overflow-y-auto">
+                          @for (prod of sugerencias(); track prod) {
+                            <li
+                              (mousedown)="seleccionarProducto(prod, idx)"
+                              class="px-3 py-2 text-sm text-on-surface hover:bg-surface-container cursor-pointer"
+                            >{{ prod }}</li>
+                          }
+                        </ul>
+                      }
+                    </div>
+                    <input
+                      type="number"
+                      [name]="'itemCantidad' + idx"
+                      [(ngModel)]="item.cantidad"
+                      min="1"
+                      class="w-16 border border-outline-variant rounded px-3 py-2 text-sm text-on-surface bg-transparent focus:outline-none focus:border-primary transition-colors text-center"
+                    />
+                    <button
+                      type="button"
+                      (click)="quitarItemCombo(idx)"
+                      class="p-1.5 text-on-surface-variant hover:text-error transition-colors"
+                      title="Quitar"
+                    >
+                      <span class="material-symbols-outlined" style="font-size:18px">remove_circle_outline</span>
+                    </button>
+                  </div>
+                }
+              </div>
+              <button
+                type="button"
+                (click)="agregarItemCombo()"
+                class="self-start text-sm text-on-surface-variant border border-dashed border-outline-variant px-3 py-1.5 rounded hover:bg-surface-container transition-colors flex items-center gap-1"
+              >
+                <span class="material-symbols-outlined" style="font-size:16px">add</span>
+                Añadir producto
+              </button>
+            </div>
+
+            <!-- Estado -->
+            <div class="flex items-center justify-between pt-2 border-t border-outline-variant">
+              <span class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Estado</span>
+              <button
+                type="button"
+                (click)="toggleComboActivo()"
+                class="w-10 h-6 rounded-full relative transition-colors"
+                [class]="comboForm.activo ? 'bg-primary' : 'bg-outline-variant'"
+                [title]="comboForm.activo ? 'Activo' : 'Inactivo'"
+              >
+                <span
+                  class="w-4 h-4 bg-surface rounded-full absolute top-1 transition-all"
+                  [class]="comboForm.activo ? 'right-1' : 'left-1'"
+                ></span>
+              </button>
+            </div>
+
+          </div>
+        }
+
+        <!-- Footer del panel -->
+        <div class="px-6 py-4 border-t border-outline-variant flex gap-3 bg-surface-container-low">
+          <button
+            (click)="cerrarPanel()"
+            class="flex-1 border border-outline-variant text-on-surface py-2.5 rounded text-xs font-bold tracking-widest uppercase hover:bg-surface-container transition-colors"
+          >
+            Cancelar
+          </button>
+          @if (panelAbierto() === 'PROMO') {
+            <button
+              (click)="guardarPromocion()"
+              class="flex-1 bg-primary text-on-primary py-2.5 rounded text-xs font-bold tracking-widest uppercase hover:bg-primary-container transition-colors"
+            >
+              Guardar
+            </button>
+          }
+          @if (panelAbierto() === 'COMBO') {
+            <button
+              (click)="guardarCombo()"
+              class="flex-1 bg-primary text-on-primary py-2.5 rounded text-xs font-bold tracking-widest uppercase hover:bg-primary-container transition-colors"
+            >
+              Guardar
+            </button>
+          }
+        </div>
+
+      </div>
+    </div><!-- /panel fixed/col -->
+  }
+
+</div>
