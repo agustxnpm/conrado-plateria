@@ -1,0 +1,152 @@
+<div class="flex w-full min-h-screen bg-background text-on-background antialiased">
+
+  <!-- Panel izquierdo — imagen (solo desktop) -->
+  <div class="hidden md:block md:w-1/2 relative bg-tertiary-container overflow-hidden">
+    <img
+      src="https://lh3.googleusercontent.com/aida-public/AB6AXuCr9R3tI6bxW2cdeF_rJtFsPjqT7KQsgXgO-BL2o-MBudYqQJGtT8rO-LQdfXRPYsdB79PVQr3sy7RnYqrpNy3JQbFx1sWL1sYUJafukKpbD7qqyjUGTw5ia0zATXDk91GH2_SQX69yEIg_rPQ9yVyC9-JFSpZHpB2AOb6Oj7cWapQhs-3HCM3W53amLNpA3g44NNea2Y_ChZdd2i1ocGHPaxZbkCBMyeRX_iJWaz4lWk29-5c4KnkhWAo5roYAmc3AsYfDNsidyik"
+      alt="Joyería artesanal en plata"
+      class="absolute inset-0 w-full h-full object-cover opacity-90"
+    />
+    <div class="absolute inset-0 bg-linear-to-t from-primary/80 via-transparent to-transparent"></div>
+  </div>
+
+  <!-- Panel derecho — formulario -->
+  <div class="w-full md:w-1/2 flex flex-col justify-center items-center px-8 py-12 sm:px-16 lg:px-24">
+    <div class="w-full max-w-100">
+
+      <!-- Encabezado de marca -->
+      <div class="text-center mb-14">
+        <h1 class="text-4xl font-semibold uppercase text-primary" style="letter-spacing: 0.2em; line-height: 1.2;">
+          Conrado Platería
+        </h1>
+      </div>
+
+      <!-- Área principal -->
+      <div class="space-y-8">
+
+        <!-- Título del formulario -->
+        <div>
+          <h2 class="text-2xl font-semibold text-primary mb-2" style="letter-spacing: -0.01em;">
+            Iniciar Sesión
+          </h2>
+          <p class="text-sm text-secondary">Accede a tu panel de administración.</p>
+        </div>
+
+        <!-- Formulario reactivo -->
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-6" novalidate>
+
+          <!-- Error general -->
+          @if (errorMessage) {
+            <div class="bg-error-container border border-error text-on-error-container text-sm px-4 py-3 rounded">
+              {{ errorMessage }}
+            </div>
+          }
+
+          <!-- Email -->
+          <div>
+            <label
+              for="email"
+              class="block text-xs font-bold uppercase tracking-widest text-on-background mb-3"
+            >
+              Correo Electrónico
+            </label>
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              placeholder="usuario@plateria.com"
+              autocomplete="email"
+              class="w-full bg-surface-bright border border-outline-variant rounded px-4 py-3.5 text-base text-on-background transition-all duration-200 placeholder:text-outline focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+              [class.border-error]="emailControl?.invalid && emailControl?.touched"
+              [class.focus:border-error]="emailControl?.invalid && emailControl?.touched"
+            />
+            @if (emailControl?.invalid && emailControl?.touched) {
+              <p class="text-xs text-error mt-1.5">
+                @if (emailControl?.errors?.['required']) { El correo es requerido. }
+                @else if (emailControl?.errors?.['email']) { Ingresá un correo electrónico válido. }
+              </p>
+            }
+          </div>
+
+          <!-- Contraseña -->
+          <div>
+            <div class="flex justify-between items-center mb-3">
+              <label
+                for="password"
+                class="block text-xs font-bold uppercase tracking-widest text-on-background"
+              >
+                Contraseña
+              </label>
+              <a
+                href="#"
+                class="text-xs font-medium text-secondary hover:text-primary transition-colors"
+              >
+                ¿Olvidaste tu contraseña?
+              </a>
+            </div>
+            <input
+              id="password"
+              type="password"
+              formControlName="password"
+              placeholder="••••••••"
+              autocomplete="current-password"
+              class="w-full bg-surface-bright border border-outline-variant rounded px-4 py-3.5 text-base text-on-background transition-all duration-200 placeholder:text-outline focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+              [class.border-error]="passwordControl?.invalid && passwordControl?.touched"
+            />
+            @if (passwordControl?.invalid && passwordControl?.touched) {
+              <p class="text-xs text-error mt-1.5">
+                @if (passwordControl?.errors?.['required']) { La contraseña es requerida. }
+                @else if (passwordControl?.errors?.['minlength']) { Mínimo 6 caracteres. }
+              </p>
+            }
+          </div>
+
+          <!-- Botón principal -->
+          <button
+            type="submit"
+            [disabled]="isLoading"
+            class="w-full bg-primary hover:bg-primary-container disabled:opacity-60 disabled:cursor-not-allowed text-on-primary text-xs font-bold uppercase tracking-widest py-4 rounded transition-colors duration-200 flex justify-center items-center gap-2 mt-4"
+          >
+            @if (isLoading) {
+              <span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>
+              <span>Ingresando...</span>
+            } @else {
+              <span>Iniciar Sesión</span>
+              <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            }
+          </button>
+
+        </form>
+
+        <!-- Divisor -->
+        <div class="flex items-center pt-2 pb-0">
+          <div class="grow border-t border-surface-variant"></div>
+          <span class="px-4 text-sm text-outline">o</span>
+          <div class="grow border-t border-surface-variant"></div>
+        </div>
+
+        <!-- Acción secundaria -->
+        <div class="text-center">
+          <p class="text-sm text-secondary mb-4">¿No tienes una cuenta de administrador?</p>
+          <button
+            type="button"
+            class="w-full bg-transparent border border-outline-variant hover:border-primary hover:bg-surface-container-low text-primary text-xs font-bold uppercase tracking-widest py-4 rounded transition-all duration-200"
+          >
+            Crear cuenta
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Footer legal -->
+      <div class="mt-14 text-center">
+        <p class="text-xs font-medium text-outline">
+          © 2026 Conrado Plateria. Uso interno exclusivo.
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
