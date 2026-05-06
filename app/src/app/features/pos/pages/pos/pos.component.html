@@ -1,0 +1,392 @@
+<!-- POS: layout full-height que escapa el padding del shell -->
+<div class="flex overflow-hidden -mx-4 sm:-mx-6 lg:-mx-10 -mb-4 sm:-mb-6 lg:-mb-10 -mt-4 sm:-mt-6 lg:-mt-10"
+     style="height: calc(100vh - 4rem)">
+
+  <!-- ─── Panel izquierdo: grilla de productos ─── -->
+  <section class="flex-1 flex flex-col overflow-hidden bg-background">
+
+    <!-- Encabezado + búsqueda + tabs de categoría -->
+    <div class="px-8 pt-8 pb-0 shrink-0">
+      <h2 class="text-display font-display text-on-surface mb-4">Punto de Venta</h2>
+
+      <!-- Búsqueda por nombre o código -->
+      <div class="relative mb-4">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline" style="font-size:18px">search</span>
+        <input
+          type="text"
+          [ngModel]="busqueda()"
+          (ngModelChange)="busqueda.set($event)"
+          placeholder="Buscar por nombre o código (ej: R-042)..."
+          class="w-full pl-9 pr-4 py-2.5 border border-outline-variant rounded bg-surface-container-lowest text-sm text-on-surface placeholder-outline focus:outline-none focus:border-primary transition-colors"
+        />
+        @if (busqueda()) {
+          <button
+            (click)="busqueda.set('')"
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors"
+          >
+            <span class="material-symbols-outlined" style="font-size:16px">close</span>
+          </button>
+        }
+      </div>
+
+      <!-- Tabs de categoría -->
+      <div class="flex gap-6 border-b border-outline-variant overflow-x-auto">
+        @for (cat of CATEGORIAS; track cat) {
+          <button
+            (click)="categoriaActiva.set(cat)"
+            class="pb-3 shrink-0 text-label-caps font-label-caps uppercase tracking-widest transition-colors"
+            [class]="categoriaActiva() === cat
+              ? 'text-on-surface border-b-2 border-primary -mb-px'
+              : 'text-on-surface-variant hover:text-on-surface'"
+          >
+            {{ cat }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Grilla de productos con scroll -->
+    <div class="flex-1 overflow-y-auto p-8">
+      @if (productosFiltrados().length === 0) {
+        <div class="flex flex-col items-center justify-center h-48 gap-2 text-on-surface-variant">
+          <span class="material-symbols-outlined" style="font-size:40px; opacity:0.3">search_off</span>
+          <p class="font-body-sm text-body-sm">Sin resultados para "{{ busqueda() }}".</p>
+        </div>
+      }
+
+      <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
+        @for (producto of productosFiltrados(); track producto.id) {
+          <div
+            (click)="agregarProducto(producto)"
+            class="group bg-surface-container-lowest border border-surface-variant rounded overflow-hidden hover:border-outline transition-colors cursor-pointer flex flex-col"
+          >
+            <!-- Imagen -->
+            <div class="aspect-square bg-surface-container relative overflow-hidden">
+              <img
+                [src]="producto.imagen"
+                [alt]="producto.nombre"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <div class="absolute top-2 left-2 bg-surface-container-lowest/90 px-2 py-0.5 rounded border border-surface-variant">
+                <span class="font-label-caps text-label-caps text-on-surface">{{ producto.codigo }}</span>
+              </div>
+              @if (producto.grabable) {
+                <div class="absolute top-2 right-2 bg-surface-container-lowest/90 px-1.5 py-0.5 rounded border border-surface-variant" title="Permite grabado">
+                  <span class="material-symbols-outlined text-on-surface-variant" style="font-size:14px">draw</span>
+                </div>
+              }
+            </div>
+
+            <!-- Info -->
+            <div class="p-4 flex flex-col flex-1">
+              <h3 class="font-headline-md text-headline-md text-on-surface mb-0.5 leading-tight">{{ producto.nombre }}</h3>
+              <p class="font-body-sm text-body-sm text-on-surface-variant mb-4">{{ producto.material }}</p>
+              <div class="mt-auto flex justify-between items-center">
+                <span class="font-body-lg text-body-lg text-on-surface">{{ producto.precio | currency:'$':'symbol':'1.0-0' }}</span>
+                <button
+                  class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center hover:bg-primary-container transition-colors"
+                  (click)="$event.stopPropagation(); agregarProducto(producto)"
+                >
+                  <span class="material-symbols-outlined" style="font-size:18px">add</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Panel derecho: carrito y cobro ─── -->
+  <aside class="w-100 shrink-0 border-l border-surface-variant bg-surface-container-lowest flex flex-col shadow-[-4px_0_20px_rgba(0,0,0,0.04)]">
+
+    <!-- Header del carrito -->
+    <div class="px-6 py-4 border-b border-surface-variant bg-surface-bright flex justify-between items-center shrink-0">
+      <span class="font-headline-md text-headline-md text-on-surface">Pedido</span>
+      @if (carrito().length > 0) {
+        <button (click)="limpiarCarrito()" class="font-label-sm text-label-sm text-error hover:underline transition-colors">
+          Vaciar
+        </button>
+      }
+    </div>
+
+    <!-- Items del carrito -->
+    <div class="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-4">
+      @if (carrito().length === 0) {
+        <div class="flex flex-col items-center justify-center h-full gap-3 text-on-surface-variant">
+          <span class="material-symbols-outlined" style="font-size:48px; opacity:0.3">shopping_cart</span>
+          <p class="font-body-sm text-body-sm">El pedido está vacío.</p>
+          <p class="font-label-sm text-label-sm text-center opacity-70">Hacé clic en un producto para agregarlo.</p>
+        </div>
+      }
+
+      @for (item of carrito(); track item.id) {
+        <div class="bg-surface-container-lowest border border-surface-variant rounded p-3 flex flex-col gap-3">
+
+          <!-- Fila principal -->
+          <div class="flex gap-3">
+            <div class="w-14 h-14 bg-surface-container rounded border border-surface-variant shrink-0 overflow-hidden">
+              <img [src]="item.imagen" [alt]="item.nombre" class="w-full h-full object-cover" />
+            </div>
+
+            <div class="flex-1 min-w-0">
+              <div class="flex justify-between items-start gap-1">
+                <div class="min-w-0">
+                  <h4 class="font-body-sm text-body-sm text-on-surface font-medium truncate">{{ item.nombre }}</h4>
+                  <p class="font-label-sm text-label-sm text-on-surface-variant">{{ item.codigo }}</p>
+                </div>
+                <button (click)="eliminarItem(item.id)" class="text-outline-variant hover:text-error transition-colors shrink-0 mt-0.5" title="Eliminar">
+                  <span class="material-symbols-outlined" style="font-size:16px">close</span>
+                </button>
+              </div>
+
+              <div class="flex justify-between items-center mt-2">
+                <!-- Cantidad -->
+                <div class="flex items-center border border-outline-variant rounded overflow-hidden h-6">
+                  <button (click)="cambiarCantidad(item.id, -1)" class="px-1.5 text-on-surface-variant hover:bg-surface-variant transition-colors text-sm leading-none">−</button>
+                  <span class="px-2 font-label-sm text-label-sm text-on-surface border-x border-outline-variant bg-surface-bright h-full flex items-center">{{ item.cantidad }}</span>
+                  <button (click)="cambiarCantidad(item.id, 1)" class="px-1.5 text-on-surface-variant hover:bg-surface-variant transition-colors text-sm leading-none">+</button>
+                </div>
+                <span class="font-body-sm text-body-sm text-on-surface font-medium">
+                  {{ precioEfectivoItem(item) | currency:'$':'symbol':'1.0-0' }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Descuento por ítem -->
+          <div class="border-t border-surface-variant pt-2">
+            @if (item.descuentoValor > 0) {
+              <!-- Descuento activo -->
+              <div class="flex items-center gap-2">
+                <div class="flex items-center border border-outline-variant rounded overflow-hidden h-7 shrink-0">
+                  <button
+                    (click)="setDescuentoItemTipo(item.id, 'PORCENTAJE')"
+                    class="px-2 font-label-sm text-label-sm transition-colors"
+                    [class]="item.descuentoTipo === 'PORCENTAJE' ? 'bg-primary-container text-on-primary' : 'text-on-surface-variant hover:bg-surface-variant'"
+                  >%</button>
+                  <button
+                    (click)="setDescuentoItemTipo(item.id, 'MONTO')"
+                    class="px-2 font-label-sm text-label-sm transition-colors"
+                    [class]="item.descuentoTipo === 'MONTO' ? 'bg-primary-container text-on-primary' : 'text-on-surface-variant hover:bg-surface-variant'"
+                  >$</button>
+                </div>
+                <input
+                  type="number"
+                  min="0"
+                  [value]="item.descuentoValor"
+                  (input)="setDescuentoItemValor(item.id, $any($event.target).value)"
+                  class="flex-1 h-7 border border-outline-variant rounded px-2 text-sm text-on-surface bg-surface-container-lowest focus:outline-none focus:border-primary"
+                  placeholder="Descuento"
+                />
+                <button (click)="setDescuentoItemValor(item.id, '0')" class="text-outline-variant hover:text-error transition-colors" title="Quitar descuento">
+                  <span class="material-symbols-outlined" style="font-size:15px">close</span>
+                </button>
+              </div>
+            } @else {
+              <button
+                (click)="setDescuentoItemValor(item.id, '0.01')"
+                class="flex items-center gap-1 text-on-surface-variant hover:text-primary transition-colors font-label-sm text-label-sm"
+              >
+                <span class="material-symbols-outlined" style="font-size:14px">percent</span>
+                Agregar descuento
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Totales y pago -->
+    <div class="border-t border-surface-variant bg-surface-bright px-5 py-4 shrink-0">
+
+      <!-- Desglose -->
+      <div class="flex flex-col gap-1.5 mb-4">
+        @if (descuentoGlobalMonto() > 0) {
+          <div class="flex justify-between font-body-sm text-body-sm text-on-surface-variant">
+            <span>Subtotal</span>
+            <span>{{ subtotal() | currency:'$':'symbol':'1.0-0' }}</span>
+          </div>
+          <div class="flex justify-between font-body-sm text-body-sm text-error">
+            <span>Descuento</span>
+            <span>−{{ descuentoGlobalMonto() | currency:'$':'symbol':'1.0-0' }}</span>
+          </div>
+        }
+        <div class="flex justify-between font-headline-md text-headline-md text-on-surface">
+          <span>Total</span>
+          <span>{{ total() | currency:'$':'symbol':'1.0-0' }}</span>
+        </div>
+      </div>
+
+      <!-- Descuento global -->
+      <div class="mb-4">
+        @if (descuentoGlobal().activo) {
+          <div class="bg-surface-container p-3 rounded border border-surface-variant">
+            <div class="flex justify-between items-center mb-2">
+              <span class="font-label-sm text-label-sm text-on-surface font-medium">Descuento sobre el total</span>
+              <button (click)="toggleDescuentoGlobal()" class="text-outline-variant hover:text-error transition-colors">
+                <span class="material-symbols-outlined" style="font-size:15px">close</span>
+              </button>
+            </div>
+            <div class="flex gap-2 items-center">
+              <div class="flex items-center border border-outline-variant rounded overflow-hidden h-8 shrink-0">
+                <button
+                  (click)="setDescuentoGlobalTipo('PORCENTAJE')"
+                  class="px-2.5 font-label-sm text-label-sm transition-colors"
+                  [class]="descuentoGlobal().tipo === 'PORCENTAJE' ? 'bg-primary-container text-on-primary' : 'text-on-surface-variant hover:bg-surface-variant'"
+                >%</button>
+                <button
+                  (click)="setDescuentoGlobalTipo('MONTO')"
+                  class="px-2.5 font-label-sm text-label-sm transition-colors"
+                  [class]="descuentoGlobal().tipo === 'MONTO' ? 'bg-primary-container text-on-primary' : 'text-on-surface-variant hover:bg-surface-variant'"
+                >$</button>
+              </div>
+              <input
+                type="number"
+                min="0"
+                [ngModel]="descuentoGlobal().valorStr"
+                (ngModelChange)="setDescuentoGlobalValor($event)"
+                class="flex-1 h-8 border border-outline-variant rounded px-3 text-sm text-on-surface bg-surface-container-lowest focus:outline-none focus:border-primary"
+                placeholder="Valor"
+              />
+            </div>
+          </div>
+        } @else {
+          <button
+            (click)="toggleDescuentoGlobal()"
+            class="flex items-center gap-1.5 text-on-surface-variant hover:text-primary transition-colors font-label-sm text-label-sm"
+          >
+            <span class="material-symbols-outlined" style="font-size:15px">percent</span>
+            Aplicar descuento al total
+          </button>
+        }
+      </div>
+
+      <!-- Métodos de pago -->
+      <div class="grid grid-cols-3 gap-2 mb-3">
+        @for (mp of metodosPago; track mp.valor) {
+          <button
+            (click)="metodoPagoSeleccionado.set(mp.valor)"
+            class="flex flex-col items-center gap-1 py-2 px-1 rounded border transition-colors text-center"
+            [class]="metodoPagoSeleccionado() === mp.valor
+              ? 'bg-primary-container text-on-primary border-primary-container'
+              : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant hover:bg-surface-container hover:text-on-surface'"
+          >
+            <span class="material-symbols-outlined" style="font-size:18px">{{ mp.icono }}</span>
+            <span class="font-label-sm" style="font-size:10px; line-height:1.2">{{ mp.etiqueta }}</span>
+          </button>
+        }
+      </div>
+
+      <!-- Botón cobrar -->
+      <button
+        (click)="cobrar(metodoPagoSeleccionado())"
+        [disabled]="carrito().length === 0"
+        class="w-full bg-primary-container text-on-primary font-headline-md text-headline-md py-3.5 px-4 rounded hover:bg-primary transition-colors flex items-center justify-center gap-2 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
+      >
+        <span class="material-symbols-outlined" style="font-size:18px">point_of_sale</span>
+        Cobrar {{ total() | currency:'$':'symbol':'1.0-0' }}
+      </button>
+
+      <!-- Separador + Cobrar saldo de grabado -->
+      @if (pedidosListos().length > 0) {
+        <div class="mt-3 pt-3 border-t border-surface-variant">
+          <button
+            (click)="abrirModalSaldo(pedidosListos()[0])"
+            class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded border border-outline-variant bg-surface-container hover:bg-surface-container-high transition-colors"
+          >
+            <div class="flex items-center gap-2 text-left">
+              <span class="material-symbols-outlined text-on-surface-variant" style="font-size:18px">draw</span>
+              <div>
+                <p class="font-label-sm text-label-sm text-on-surface font-semibold">Cobrar saldo de grabado</p>
+                <p class="font-label-sm text-on-surface-variant" style="font-size:10px">
+                  {{ pedidosListos().length }} pedido{{ pedidosListos().length > 1 ? 's' : '' }} listo{{ pedidosListos().length > 1 ? 's' : '' }} para retirar
+                </p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-on-surface-variant" style="font-size:16px">chevron_right</span>
+          </button>
+        </div>
+      }
+    </div>
+  </aside>
+</div>
+
+<!-- ─── Modal: cobrar saldo de grabado existente ─── -->
+@if (modalSaldoAbierto()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" (click)="cerrarModalSaldo()">
+    <div class="bg-surface-container-lowest rounded-lg border border-surface-variant w-full max-w-md shadow-xl" (click)="$event.stopPropagation()">
+
+      <!-- Cabecera -->
+      <div class="px-6 pt-5 pb-4 border-b border-surface-variant flex justify-between items-center">
+        <div>
+          <h3 class="font-headline-md text-headline-md text-on-surface">Cobrar saldo de grabado</h3>
+          <p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Seleccioná el pedido listo para retirar</p>
+        </div>
+        <button (click)="cerrarModalSaldo()" class="text-outline hover:text-on-surface transition-colors">
+          <span class="material-symbols-outlined" style="font-size:20px">close</span>
+        </button>
+      </div>
+
+      <!-- Lista de pedidos LISTO -->
+      <div class="px-5 py-4 flex flex-col gap-2 max-h-64 overflow-y-auto">
+        @for (pedido of pedidosListos(); track pedido.id) {
+          <button
+            (click)="pedidoSaldoSeleccionado.set(pedido)"
+            class="w-full text-left flex items-center justify-between px-4 py-3 rounded border transition-colors"
+            [class]="pedidoSaldoSeleccionado()?.id === pedido.id
+              ? 'bg-primary-container border-primary-container'
+              : 'bg-surface-container-lowest border-outline-variant hover:bg-surface-container'"
+          >
+            <div>
+              <p class="font-body-sm text-body-sm font-semibold"
+                 [class]="pedidoSaldoSeleccionado()?.id === pedido.id ? 'text-on-primary' : 'text-on-surface'"
+              >{{ pedido.cliente }}</p>
+              <p class="font-label-sm text-label-sm mt-0.5"
+                 [class]="pedidoSaldoSeleccionado()?.id === pedido.id ? 'text-on-primary-container' : 'text-on-surface-variant'"
+              >#{{ pedido.numeroOrden }} · {{ pedido.producto }}</p>
+            </div>
+            <p class="font-headline-md text-headline-md font-bold shrink-0 ml-3"
+               [class]="pedidoSaldoSeleccionado()?.id === pedido.id ? 'text-on-primary' : 'text-on-surface'"
+            >{{ pedido.saldo | currency:'$':'symbol':'1.0-0' }}</p>
+          </button>
+        }
+      </div>
+
+      <!-- Método de pago -->
+      @if (pedidoSaldoSeleccionado()) {
+        <div class="px-5 pb-5 flex flex-col gap-3 border-t border-surface-variant pt-4">
+          <p class="font-label-sm text-label-sm text-on-surface-variant">Método de pago del saldo</p>
+          <div class="grid grid-cols-3 gap-2">
+            @for (mp of metodosPago; track mp.valor) {
+              <button
+                (click)="actualizarMetodoPagoSaldoGrabado(mp.valor)"
+                class="flex flex-col items-center gap-1 py-2 px-1 rounded border transition-colors text-center"
+                [class]="metodoPagoSaldoGrabado() === mp.valor
+                  ? 'bg-primary-container text-on-primary border-primary-container'
+                  : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant hover:bg-surface-container hover:text-on-surface'"
+              >
+                <span class="material-symbols-outlined" style="font-size:18px">{{ mp.icono }}</span>
+                <span class="font-label-sm" style="font-size:10px; line-height:1.2">{{ mp.etiqueta }}</span>
+              </button>
+            }
+          </div>
+
+          <!-- Resumen + confirm -->
+          <div class="flex items-center justify-between bg-surface-container rounded px-4 py-3 border border-surface-dim">
+            <div>
+              <p class="font-label-sm text-label-sm text-on-surface-variant">Saldo a cobrar</p>
+              <p class="font-headline-md text-headline-md font-bold text-on-surface">{{ pedidoSaldoSeleccionado()!.saldo | currency:'$':'symbol':'1.0-0' }}</p>
+            </div>
+            <button
+              (click)="confirmarCobroSaldo()"
+              class="px-5 py-2.5 bg-primary-container text-on-primary font-semibold text-sm rounded hover:bg-primary transition-colors"
+            >
+              Confirmar cobro
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}
