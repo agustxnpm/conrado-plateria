@@ -1,0 +1,423 @@
+<!-- ═══════════════════════════════════════════
+     Encabezado + botón PDF
+════════════════════════════════════════════ -->
+<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+  <div>
+    <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-on-surface">Historial de Ventas</h2>
+    <p class="mt-1 text-sm text-on-surface-variant">
+      {{ stats().total }} venta{{ stats().total !== 1 ? 's' : '' }} encontrada{{ stats().total !== 1 ? 's' : '' }}
+      &nbsp;·&nbsp;
+      Total: <span class="font-semibold text-on-surface">{{ formatearMonto(stats().recaudado) }}</span>
+    </p>
+  </div>
+  <button
+    (click)="descargarPdf()"
+    class="self-start flex items-center gap-2 border border-outline-variant bg-surface-container-low px-4 py-2.5 rounded text-xs font-bold uppercase tracking-widest text-on-surface hover:bg-surface-container transition-colors shrink-0"
+  >
+    <span class="material-symbols-outlined" style="font-size:17px">download</span>
+    Descargar PDF
+  </button>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     Mini stats
+════════════════════════════════════════════ -->
+<div class="mb-6 grid grid-cols-3 gap-3">
+  <div class="flex flex-col justify-between rounded-lg border border-outline-variant bg-surface-container-lowest p-3 sm:p-5">
+    <div class="flex items-start justify-between">
+      <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Ventas</span>
+      <span class="material-symbols-outlined text-outline hidden sm:block" style="font-size:18px">receipt_long</span>
+    </div>
+    <p class="mt-2 text-2xl sm:text-3xl font-semibold text-on-surface">{{ stats().total }}</p>
+  </div>
+  <div class="flex flex-col justify-between rounded-lg border border-outline-variant bg-surface-container-lowest p-3 sm:p-5">
+    <div class="flex items-start justify-between">
+      <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Recaudado</span>
+      <span class="material-symbols-outlined text-outline hidden sm:block" style="font-size:18px">payments</span>
+    </div>
+    <p class="mt-2 text-sm sm:text-xl font-semibold text-on-surface">{{ formatearMonto(stats().recaudado) }}</p>
+  </div>
+  <div class="flex flex-col justify-between rounded-lg border border-outline-variant bg-surface-container-lowest p-3 sm:p-5">
+    <div class="flex items-start justify-between">
+      <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Con grabado</span>
+      <span class="material-symbols-outlined text-outline hidden sm:block" style="font-size:18px">precision_manufacturing</span>
+    </div>
+    <p class="mt-2 text-2xl sm:text-3xl font-semibold text-on-surface">{{ stats().conGrabado }}</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     Filtros y búsqueda
+════════════════════════════════════════════ -->
+<div class="mb-4 rounded-lg border border-outline-variant bg-surface-container-low p-4">
+  <div class="flex flex-col gap-3">
+
+    <div class="relative w-full">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline" style="font-size:17px">search</span>
+      <input
+        [ngModel]="busqueda()"
+        (ngModelChange)="busqueda.set($event)"
+        type="search"
+        placeholder="Buscar N°, cliente, producto, vendedor..."
+        class="w-full pl-9 pr-3 py-2 border border-outline-variant rounded text-sm text-on-surface bg-surface-container-lowest placeholder:text-outline focus:outline-none focus:border-primary transition-colors"
+      />
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <select
+        [ngModel]="filtroSucursal()"
+        (ngModelChange)="filtroSucursal.set($event)"
+        class="w-full border border-outline-variant rounded px-3 py-2 text-sm text-on-surface bg-surface-container-lowest focus:outline-none focus:border-primary transition-colors"
+      >
+        <option value="todas">Todas las sucursales</option>
+        @for (s of sucursales; track s) {
+          <option [value]="s">{{ s }}</option>
+        }
+      </select>
+
+      <select
+        [ngModel]="filtroMetodoPago()"
+        (ngModelChange)="filtroMetodoPago.set($event)"
+        class="w-full border border-outline-variant rounded px-3 py-2 text-sm text-on-surface bg-surface-container-lowest focus:outline-none focus:border-primary transition-colors"
+      >
+        <option value="todos">Todos los métodos</option>
+        <option value="EFECTIVO">Efectivo</option>
+        <option value="TRANSFERENCIA">Transferencia</option>
+        <option value="MERCADO_PAGO">Mercado Pago</option>
+      </select>
+
+      <select
+        [ngModel]="filtroTipo()"
+        (ngModelChange)="filtroTipo.set($event)"
+        class="w-full border border-outline-variant rounded px-3 py-2 text-sm text-on-surface bg-surface-container-lowest focus:outline-none focus:border-primary transition-colors"
+      >
+        <option value="todos">Todos los tipos</option>
+        <option value="con-grabado">Con grabado</option>
+        <option value="sin-grabado">Sin grabado</option>
+      </select>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant shrink-0">Desde</span>
+        <input
+          type="date"
+          [ngModel]="filtroFechaDesde()"
+          (ngModelChange)="filtroFechaDesde.set($event)"
+          class="flex-1 min-w-0 border border-outline-variant rounded px-2 sm:px-3 py-2 text-sm text-on-surface bg-surface-container-lowest focus:outline-none focus:border-primary transition-colors"
+        />
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant shrink-0">Hasta</span>
+        <input
+          type="date"
+          [ngModel]="filtroFechaHasta()"
+          (ngModelChange)="filtroFechaHasta.set($event)"
+          class="flex-1 min-w-0 border border-outline-variant rounded px-2 sm:px-3 py-2 text-sm text-on-surface bg-surface-container-lowest focus:outline-none focus:border-primary transition-colors"
+        />
+      </div>
+    </div>
+
+    @if (tieneAlgunFiltro()) {
+      <button
+        (click)="resetFiltros()"
+        class="self-start flex items-center gap-1.5 text-xs text-on-surface-variant hover:text-error transition-colors underline underline-offset-2"
+      >
+        <span class="material-symbols-outlined" style="font-size:15px">close</span>
+        Limpiar filtros
+      </button>
+    }
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     Sin resultados
+════════════════════════════════════════════ -->
+@if (ventasFiltradas().length === 0) {
+  <div class="flex flex-col items-center justify-center rounded-lg border border-outline-variant bg-surface-container-lowest py-16 text-center">
+    <span class="material-symbols-outlined text-outline mb-3" style="font-size:40px">search_off</span>
+    <p class="text-base font-medium text-on-surface">Sin resultados</p>
+    <p class="mt-1 text-sm text-on-surface-variant">Probá ajustando los filtros o la búsqueda.</p>
+  </div>
+} @else {
+
+  <!-- ═══════════════════════════════════════════
+       MOBILE: Cards (< md)
+  ════════════════════════════════════════════ -->
+  <div class="flex flex-col gap-3 md:hidden">
+
+    <div class="flex items-center gap-2 flex-wrap">
+      <span class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Ordenar:</span>
+      <button
+        (click)="cambiarOrden('fecha')"
+        class="flex items-center gap-1 rounded border border-outline-variant px-2.5 py-1 text-xs text-on-surface-variant hover:bg-surface-container transition-colors"
+      >
+        Fecha <span class="material-symbols-outlined" style="font-size:13px">{{ iconoOrden('fecha') }}</span>
+      </button>
+      <button
+        (click)="cambiarOrden('total')"
+        class="flex items-center gap-1 rounded border border-outline-variant px-2.5 py-1 text-xs text-on-surface-variant hover:bg-surface-container transition-colors"
+      >
+        Total <span class="material-symbols-outlined" style="font-size:13px">{{ iconoOrden('total') }}</span>
+      </button>
+      <button
+        (click)="cambiarOrden('sucursal')"
+        class="flex items-center gap-1 rounded border border-outline-variant px-2.5 py-1 text-xs text-on-surface-variant hover:bg-surface-container transition-colors"
+      >
+        Sucursal <span class="material-symbols-outlined" style="font-size:13px">{{ iconoOrden('sucursal') }}</span>
+      </button>
+    </div>
+
+    @for (venta of ventasPaginadas(); track venta.id) {
+      <div class="rounded-lg border border-outline-variant bg-surface-container-lowest overflow-hidden">
+
+        <button
+          (click)="toggleExpand(venta.id)"
+          class="w-full text-left px-4 py-4"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap mb-1">
+                <span class="font-mono text-xs text-on-surface-variant">{{ venta.id }}</span>
+                @if (venta.tieneGrabado) {
+                  <span class="inline-flex items-center gap-0.5 rounded-sm bg-secondary-container px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-on-secondary-container">
+                    <span class="material-symbols-outlined" style="font-size:10px">precision_manufacturing</span>
+                    Grabado
+                  </span>
+                }
+              </div>
+              <p class="text-xs text-on-surface-variant">{{ formatearFecha(venta.fecha) }} · {{ formatearHora(venta.fecha) }}</p>
+              <p class="text-xs text-on-surface-variant">{{ venta.sucursalNombre }}</p>
+              <p class="mt-1.5 text-sm font-medium text-on-surface">{{ venta.vendedor }}</p>
+              @if (venta.cliente) {
+                <p class="text-xs text-on-surface-variant">{{ venta.cliente }}</p>
+              }
+            </div>
+
+            <div class="flex flex-col items-end gap-1.5 shrink-0">
+              <p class="text-base font-bold text-on-surface">{{ formatearMonto(venta.total) }}</p>
+              <div class="flex items-center gap-1 text-on-surface-variant">
+                <span class="material-symbols-outlined" style="font-size:14px">{{ iconoMetodoPago(venta.metodoPago) }}</span>
+                <span class="text-xs">{{ formatearMetodoPago(venta.metodoPago) }}</span>
+              </div>
+              <span
+                class="material-symbols-outlined text-outline transition-transform mt-1"
+                [style.transform]="estaExpandida(venta.id) ? 'rotate(180deg)' : 'rotate(0deg)'"
+                style="font-size:18px"
+              >expand_more</span>
+            </div>
+          </div>
+        </button>
+
+        @if (estaExpandida(venta.id)) {
+          <div class="border-t border-outline-variant bg-surface-container-low px-4 py-4">
+            <p class="mb-3 text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Items</p>
+            <div class="flex flex-col gap-2">
+              @for (item of venta.items; track $index) {
+                <div class="rounded border border-outline-variant bg-surface-container-lowest px-3 py-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex-1 min-w-0">
+                      <p class="text-sm font-medium text-on-surface">{{ item.descripcion }}</p>
+                      @if (item.grabadoTexto) {
+                        <p class="text-xs text-on-surface-variant mt-0.5">"{{ item.grabadoTexto }}"</p>
+                      }
+                    </div>
+                    <span class="rounded-sm px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide shrink-0" [class]="tipoChipClass(item.tipo)">{{ item.tipo }}</span>
+                  </div>
+                  <div class="mt-2 flex items-center justify-between text-xs text-on-surface-variant">
+                    <span>x{{ item.cantidad }} · {{ formatearMonto(item.precioUnitario) }} c/u</span>
+                    <span class="font-semibold text-on-surface">{{ formatearMonto(item.subtotal) }}</span>
+                  </div>
+                </div>
+              }
+
+              <div class="flex items-center justify-between border-t border-outline-variant pt-2 mt-1">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Total</span>
+                <span class="text-sm font-bold text-on-surface">{{ formatearMonto(venta.total) }}</span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       DESKTOP: Tabla (>= md)
+  ════════════════════════════════════════════ -->
+  <div class="hidden md:block overflow-x-auto rounded-lg border border-outline-variant">
+    <table class="w-full min-w-190 text-sm">
+
+      <thead>
+        <tr class="border-b border-outline-variant bg-surface-container-low">
+          <th class="w-24 px-4 py-3 text-left text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">N°</th>
+
+          <th class="w-36 px-4 py-3 text-left">
+            <button
+              (click)="cambiarOrden('fecha')"
+              class="flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors"
+            >
+              Fecha
+              <span class="material-symbols-outlined" style="font-size:14px">{{ iconoOrden('fecha') }}</span>
+            </button>
+          </th>
+
+          <th class="w-40 px-4 py-3 text-left">
+            <button
+              (click)="cambiarOrden('sucursal')"
+              class="flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors"
+            >
+              Sucursal
+              <span class="material-symbols-outlined" style="font-size:14px">{{ iconoOrden('sucursal') }}</span>
+            </button>
+          </th>
+
+          <th class="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Vendedor / Cliente</th>
+
+          <th class="w-32 px-4 py-3 text-left text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Método</th>
+
+          <th class="w-32 px-4 py-3 text-right">
+            <button
+              (click)="cambiarOrden('total')"
+              class="flex items-center justify-end gap-1 w-full text-[11px] font-bold uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors"
+            >
+              Total
+              <span class="material-symbols-outlined" style="font-size:14px">{{ iconoOrden('total') }}</span>
+            </button>
+          </th>
+
+          <th class="w-10 px-2 py-3"></th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (venta of ventasPaginadas(); track venta.id) {
+          <tr
+            (click)="toggleExpand(venta.id)"
+            [class]="rowClass(venta.id)"
+          >
+            <td class="px-4 py-4">
+              <span class="font-mono text-xs text-on-surface-variant">{{ venta.id }}</span>
+              @if (venta.tieneGrabado) {
+                <span class="ml-2 inline-flex items-center rounded-sm bg-secondary-container px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-on-secondary-container">✦</span>
+              }
+            </td>
+            <td class="px-4 py-4">
+              <p class="font-medium text-on-surface">{{ formatearFecha(venta.fecha) }}</p>
+              <p class="text-xs text-on-surface-variant">{{ formatearHora(venta.fecha) }}</p>
+            </td>
+            <td class="px-4 py-4 text-on-surface">{{ venta.sucursalNombre }}</td>
+            <td class="px-4 py-4">
+              <p class="text-on-surface">{{ venta.vendedor }}</p>
+              @if (venta.cliente) {
+                <p class="text-xs text-on-surface-variant">{{ venta.cliente }}</p>
+              }
+            </td>
+            <td class="px-4 py-4">
+              <div class="flex items-center gap-1.5 text-on-surface-variant">
+                <span class="material-symbols-outlined" style="font-size:16px">{{ iconoMetodoPago(venta.metodoPago) }}</span>
+                <span class="text-xs">{{ formatearMetodoPago(venta.metodoPago) }}</span>
+              </div>
+            </td>
+            <td class="px-4 py-4 text-right font-semibold text-on-surface">{{ formatearMonto(venta.total) }}</td>
+            <td class="px-2 py-4">
+              <span
+                class="material-symbols-outlined text-outline transition-transform"
+                [style.transform]="estaExpandida(venta.id) ? 'rotate(180deg)' : 'rotate(0deg)'"
+                style="font-size:18px"
+              >expand_more</span>
+            </td>
+          </tr>
+
+          @if (estaExpandida(venta.id)) {
+            <tr>
+              <td colspan="7" class="border-b border-outline-variant bg-surface-container-low px-6 py-5">
+                <div class="mb-3 flex items-center gap-3">
+                  <span class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Detalle de la venta</span>
+                  @if (venta.tieneGrabado) {
+                    <span class="inline-flex items-center gap-1 rounded-sm bg-secondary-container px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-on-secondary-container">
+                      <span class="material-symbols-outlined" style="font-size:12px">precision_manufacturing</span>
+                      Incluye grabado
+                    </span>
+                  }
+                  @if (venta.cliente) {
+                    <span class="inline-flex items-center gap-1 text-xs text-on-surface-variant">
+                      <span class="material-symbols-outlined" style="font-size:14px">person</span>
+                      {{ venta.cliente }}
+                    </span>
+                  }
+                </div>
+
+                <div class="overflow-hidden rounded border border-outline-variant">
+                  <div class="grid grid-cols-[1fr_90px_64px_100px_100px] border-b border-outline-variant bg-surface-container-highest px-4 py-2">
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Descripción</span>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Tipo</span>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant text-right">Cant.</span>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant text-right">P. Unit.</span>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant text-right">Subtotal</span>
+                  </div>
+
+                  @for (item of venta.items; track $index) {
+                    <div class="grid grid-cols-[1fr_90px_64px_100px_100px] border-b border-outline-variant px-4 py-3 last:border-0">
+                      <div>
+                        <p class="text-sm text-on-surface">{{ item.descripcion }}</p>
+                        @if (item.grabadoTexto) {
+                          <p class="mt-0.5 text-xs text-on-surface-variant">"{{ item.grabadoTexto }}"</p>
+                        }
+                      </div>
+                      <div class="flex items-center">
+                        <span class="rounded-sm px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide" [class]="tipoChipClass(item.tipo)">{{ item.tipo }}</span>
+                      </div>
+                      <div class="flex items-center justify-end">
+                        <span class="text-sm text-on-surface">{{ item.cantidad }}</span>
+                      </div>
+                      <div class="flex items-center justify-end">
+                        <span class="text-sm text-on-surface">{{ formatearMonto(item.precioUnitario) }}</span>
+                      </div>
+                      <div class="flex items-center justify-end">
+                        <span class="text-sm font-medium text-on-surface">{{ formatearMonto(item.subtotal) }}</span>
+                      </div>
+                    </div>
+                  }
+
+                  <div class="grid grid-cols-[1fr_90px_64px_100px_100px] bg-surface-container-high px-4 py-2.5">
+                    <div class="col-span-4 flex items-center">
+                      <span class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">Total de la venta</span>
+                    </div>
+                    <div class="flex items-center justify-end">
+                      <span class="text-sm font-bold text-on-surface">{{ formatearMonto(venta.total) }}</span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Paginación -->
+  <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-on-surface-variant">
+    <span>
+      Mostrando {{ primerItem() }}–{{ ultimoItem() }} de {{ ventasFiltradas().length }} ventas
+    </span>
+    <div class="flex items-center gap-2">
+      <button
+        (click)="paginaAnterior()"
+        [disabled]="paginaActual() === 1"
+        class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+      >
+        <span class="material-symbols-outlined" style="font-size:16px">chevron_left</span>
+      </button>
+      <span class="font-medium text-on-surface">{{ paginaActual() }} / {{ totalPaginas() }}</span>
+      <button
+        (click)="paginaSiguiente()"
+        [disabled]="paginaActual() >= totalPaginas()"
+        class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+      >
+        <span class="material-symbols-outlined" style="font-size:16px">chevron_right</span>
+      </button>
+    </div>
+  </div>
+}
